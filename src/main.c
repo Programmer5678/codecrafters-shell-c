@@ -4,6 +4,31 @@
 #include <sys/stat.h>
 #include <errno.h>
 
+
+
+void create_dirs() {
+
+    if (mkdir(".git", 0755) == -1 || 
+        mkdir(".git/objects", 0755) == -1 || 
+        mkdir(".git/refs", 0755) == -1) {
+        fprintf(stderr, "Failed to create directories: %s\n", strerror(errno));
+        exit(1);
+    }
+
+}
+
+void create_headfile() {
+
+    FILE *headFile = fopen(".git/HEAD", "w");
+    if (headFile == NULL) {
+        fprintf(stderr, "Failed to create .git/HEAD file: %s\n", strerror(errno));
+        exit(1);
+    }
+
+    fprintf(headFile, "ref: refs/heads/main\n");
+    fclose(headFile);
+}
+
 int main(int argc, char *argv[]) {
     // Disable output buffering
     setbuf(stdout, NULL);
@@ -20,25 +45,11 @@ int main(int argc, char *argv[]) {
         // You can use print statements as follows for debugging, they'll be visible when running tests.
         fprintf(stderr, "Logs from your program will appear here!\n");
 
-        // TODO: Uncomment the code below to pass the first stage
-        // 
-        if (mkdir(".git", 0755) == -1 || 
-            mkdir(".git/objects", 0755) == -1 || 
-            mkdir(".git/refs", 0755) == -1) {
-            fprintf(stderr, "Failed to create directories: %s\n", strerror(errno));
-            return 1;
-        }
-        
-        FILE *headFile = fopen(".git/HEAD", "w");
-        if (headFile == NULL) {
-            fprintf(stderr, "Failed to create .git/HEAD file: %s\n", strerror(errno));
-            return 1;
-        }
-        fprintf(headFile, "ref: refs/heads/main\n");
-        fclose(headFile);
-        
+        create_dirs();
+        create_headfile();
+
         printf("Initialized git directory\n");
-        
+
     } else {
         fprintf(stderr, "Unknown command %s\n", command);
         return 1;
