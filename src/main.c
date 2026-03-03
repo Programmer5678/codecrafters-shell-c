@@ -4,7 +4,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <openssl/sha.h>
-
+#include "main.h"
 
 void create_dirs() {
 
@@ -129,7 +129,7 @@ char* getFullPath(GitObjectPath path) {
     return fullDir;
 }
 
-int file_exists(const char *path) {
+int fileExists(const char *path) {
     FILE *file = fopen(path, "r"); // try opening for reading
     if (file) {
         fclose(file); // file exists, close it
@@ -138,7 +138,26 @@ int file_exists(const char *path) {
     return 0; // file doesn't exist
 }
 
-int main(int argc, char *argv[]) {
+
+void assertWriteFlag(const char** argv) {
+    const char* flag = argv[2];
+    if (strcmp(flag, "-w") != 0) {
+        fprintf(stderr, "Expected -w flag for hash-object command\n");
+        exit(1);
+    }
+}
+
+void assertPrettyFlag(const char** argv) {
+    const char* flag = argv[2];
+    if (strcmp(flag, "-p") != 0) {
+        fprintf(stderr, "Expected -p flag for cat-file command\n");
+        exit(1);
+    }
+}   
+
+
+
+int runCommand(int argc, const char *argv[]) {
     // Disable output buffering
     setbuf(stdout, NULL);
     setbuf(stderr, NULL);
@@ -160,7 +179,10 @@ int main(int argc, char *argv[]) {
         printf("Initialized git directory\n");
 
     } else if(strcmp(command, "hash-object") == 0){
-        const char* fileArg = argv[2];
+
+        assertWriteFlag(argv);
+
+        const char* fileArg = argv[3];
         char* contents = readContent(fileArg);
 
         char hash[SHA_DIGEST_LENGTH * 2 + 1];
@@ -177,7 +199,7 @@ int main(int argc, char *argv[]) {
         }
 
         char* fullPath = getFullPath(path);
-        if ( file_exists(fullPath) ) {
+        if ( fileExists(fullPath) ) {
             fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
         }
 
@@ -193,15 +215,44 @@ int main(int argc, char *argv[]) {
             fprintf(objectFile, "%s", contents);
             fclose(objectFile);
 
-            printf("%s\n", hash);
+            printf("%s\n    ", hash);
         }   
 
         free(contents);
         free(fullPath);
-    } else {
+    } else if (strcmp(command, "cat-file") == 0) {
+        
+        assertPrettyFlag(argv);
+
+        const char* hashArg = argv[3];
+
+        if (strlen(hashArg) != 40) {
+            fprintf(stderr, "Invalid hash length: %s\n", hashArg);
+            exit(1);
+        }
+        GitObjectPath path = makeGitObjectPath(hashArg);
+        char* fullPath = getFullPath(path);
+        if ( !fileExists(fullPath) ) {
+            fprintf(stderr, "Object file %s does not exist.\n", fullPath);
+            free(fullPath);
+            exit(1);
+        }
+
+        char* contents = readContent(fullPath);
+        printf("%s", contents);
+
+        free(contents);
+        free(fullPath);
+    }
+    
+    else {
         fprintf(stderr, "Unknown command %s\n", command);
         return 1;
     }
     
     return 0;
 }
+
+// int main(int argc, const char *argv[]) {
+//     return runCommand(argc, argv);
+// }

@@ -1,0 +1,1 @@
+int runCommand(int argc, const char *argv[]);
