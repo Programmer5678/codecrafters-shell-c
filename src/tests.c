@@ -9,7 +9,6 @@
 #include <unistd.h>
 #include <dirent.h>
 
-
 Test(test, helloWorld) {
     int result = 1 + 1;
     cr_assert_eq(result, 2, "Expected 1 + 1 to equal 2, but got %d", result);
@@ -79,11 +78,27 @@ void assertRunCommandSuccessful(int result) {
     cr_assert_eq(result, 0, "Expected runCommand to return 0, but got %d", result);
 }
 
-
-Test(test, runCommand,  .init = setup) {
-    
+int gitInitSetup(){
     const char* command[] = {"git", "init"};
-    int result = runCommand(2, command );
+    return runCommand(2, command );
+}
+
+typedef struct {
+    char content[256];
+    char expectedHash[41];
+} HashObject;
+
+
+const HashObject testHashObject = {
+    .content = "Hello!",
+    .expectedHash = "69342c5c39e5ae5f0077aecc32c0f81811fb8193"
+};
+
+
+
+Test(test, gitInit,  .init = setup) {
+    
+    int result = gitInitSetup();
 
     assertRunCommandSuccessful(result);
     assertGitDirStructure();
@@ -91,3 +106,91 @@ Test(test, runCommand,  .init = setup) {
     assertDirEmpty(".git/refs");
 
 }
+
+Test(test, hashObject, .init = setup) {
+
+    gitInitSetup();
+
+    char file[] = "/tmp/testfileXXXXXX";
+    int fd = mkstemp(file);
+    if ( fd == -1 ) {
+        fprintf(stderr, "Failed to create temporary file: %s\n", strerror(errno));
+        exit(1);
+    }
+
+    write(fd, testHashObject.content, strlen(testHashObject.content));
+    close(fd);
+    
+    const char* command[] = {"git", "hash-object", "-w", file};
+    int result = runCommand(4, command );
+    assertRunCommandSuccessful(result);
+
+}
+
+
+
+//Lets be honest about the following test
+// Tests that cat file can read the contents properly, not the hashing logic
+//That we should test inside the hash-object test
+// And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
+Test(test, catFile, .init = setup) {
+
+    gitInitSetup();
+
+
+    char objectDirPath[256];
+    snprintf(objectDirPath, sizeof(objectDirPath), ".git/objects/%.2s", testHashObject.expectedHash);
+
+    const char* file = testHashObject.expectedHash + 2;
+    char objectFilePath[256];
+    snprintf(objectFilePath, sizeof(objectFilePath), "%s/%.38s", objectDirPath, file);
+
+    if( mkdir(objectDirPath, 0755) && errno != EEXIST) {
+        fprintf(stderr, "Failed to create object directory %s: %s\n", objectDirPath, strerror(errno));
+        exit(1);
+    }
+    FILE* objectFile = fopen(objectFilePath, "w");
+    if (objectFile == NULL) {
+        fprintf(stderr, "Failed to create object file %s: %s\n", objectFilePath, strerror(errno));
+        exit(1);
+    }
+    fprintf(objectFile, "%s", testHashObject.content);
+    fclose(objectFile);
+
+
+
+
+
+
+
+    //SETUP DONE
+
+    const char* command[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
+    int result = runCommand(4, command );
+    assertRunCommandSuccessful(result);
+
+    FILE* objectFileRead = fopen(objectFilePath, "r");
+    cr_assert_not_null(objectFileRead, "Expected object file %s to exist", objectFilePath);
+    
+    fseek(objectFileRead, 0, SEEK_END);
+    long fileSize = ftell(objectFileRead);
+    fseek(objectFileRead, 0, SEEK_SET);
+    
+    char* buffer = malloc(fileSize + 1);
+    fread(buffer, 1, fileSize, objectFileRead);
+    buffer[fileSize] = '\0';
+    
+    cr_assert_str_eq(buffer, testHashObject.content, "Expected cat-file to output '%s' but got '%s'",
+        testHashObject.content, buffer);
+
+    free(buffer);
+    fclose(objectFileRead);
+
+}
+
+
+
+// FILE* f = fopen(objectDirPath, "");
+// opendir(objectDirPath);
+// cr_assert_not_null(f, "Expected object directory %s to exist", objectDirPath);
+// closedir(f);

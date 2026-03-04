@@ -6,27 +6,44 @@
 #include <openssl/sha.h>
 #include "main.h"
 
-void create_dirs() {
+#define CHECK(return_code) do { \
+    int rc = (return_code); \
+    if (rc != 0) \
+        return rc; \
+} while(0)
+
+typedef enum {
+    ERR_OK = 0,
+    ERR_FAIL = 1
+} ErrorCode;
+
+
+
+ErrorCode create_dirs() {
 
     if (mkdir(".git", 0755) == -1 || 
         mkdir(".git/objects", 0755) == -1 || 
         mkdir(".git/refs", 0755) == -1) {
         fprintf(stderr, "Failed to create directories: %s\n", strerror(errno));
-        exit(1);
+        return ERR_FAIL;
     }
+
+    return ERR_OK;
 
 }
 
-void create_headfile() {
+ErrorCode create_headfile() {
 
     FILE *headFile = fopen(".git/HEAD", "w");
     if (headFile == NULL) {
         fprintf(stderr, "Failed to create .git/HEAD file: %s\n", strerror(errno));
-        exit(1);
+        return ERR_FAIL;
     }
 
     fprintf(headFile, "ref: refs/heads/main\n");
     fclose(headFile);
+
+    return ERR_OK;
 }
 
 int getFileSize(FILE* file) {
@@ -38,35 +55,45 @@ int getFileSize(FILE* file) {
     return fileSize;
 }
 
-char* allocateBuffer(int size) {
-    char* buffer = malloc(size);
-    if (buffer == NULL) {
+ErrorCode allocateBuffer(int size, char** out) {
+    *out = malloc(size);
+
+    if (*out == NULL) {
         fprintf(stderr, "Failed to allocate memory: %s\n", strerror(errno)); 
-        exit(1);
+        return ERR_FAIL;
     }
-    return buffer;
+
+    return ERR_OK;
 }
 
-FILE* openFile(const char* filePath, const char* mode) {
-    FILE* file = fopen(filePath, mode);
-    if (file == NULL) {
+ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
+
+    *out = fopen(filePath, mode);
+    if (*out == NULL) {
         fprintf(stderr, "Failed to open file %s: %s\n", filePath, strerror(errno));
-        exit(1);
+        return ERR_FAIL;
     }
-    return file;
+    return ERR_OK;
 }
 
-char* readContent(const char* filePath) {
+ErrorCode readContent(const char* filePath, char** out) {
 
-    FILE* file = openFile(filePath, "rb");
+    FILE* file;
+    if (openFile(filePath, "rb", &file) != ERR_OK) {
+        return ERR_FAIL;
+    }
     
     int fileSize = getFileSize(file);
 
-    char* contents = allocateBuffer(fileSize);
-    fread(contents, 1, fileSize, file);
+    if (allocateBuffer(fileSize, out) != ERR_OK) {
+        fclose(file);
+        return ERR_FAIL;
+    }
+
+    fread(*out, 1, fileSize, file);
     fclose(file);
         
-    return contents;
+    return ERR_OK;
 }
 
 void convertToHex(const unsigned char* rawHash, char* hexHash) {
@@ -89,6 +116,7 @@ void applyHash(const char* content, char* hash) {
 
 
 
+
 typedef struct{
     char dir[3];
     char file[39];
@@ -103,30 +131,31 @@ GitObjectPath makeGitObjectPath(const char* hash) {
     return path;
 }
 
-char* getFullDir(GitObjectPath path) {
+ErrorCode getFullDir(GitObjectPath path, char** out) {
 
     const char* PREFIX = ".git/objects/";
 
     const size_t len = snprintf(NULL, 0, ".git/objects/%s", path.dir) + 1; // +1 for null terminator
-    char* fullDir = malloc(len);
-    if (fullDir == NULL) {
+    *out= malloc(len);
+
+    if (*out == NULL) {
         fprintf(stderr, "Failed to allocate memory for object directory path: %s\n", strerror(errno));
-        exit(1);
+        return ERR_FAIL;
     }
-    snprintf(fullDir, len, ".git/objects/%s", path.dir);
-    return fullDir;
+    snprintf(*out, len, ".git/objects/%s", path.dir);
+    return ERR_OK;
 }
 
-char* getFullPath(GitObjectPath path) {
+ErrorCode getFullPath(GitObjectPath path, char** out) {
 
     const size_t len = snprintf(NULL, 0, ".git/objects/%s/%s", path.dir, path.file) + 1;
-    char* fullDir = malloc(len);
-    if (fullDir == NULL) {
+    *out = malloc(len);
+    if (*out == NULL) {
         fprintf(stderr, "Failed to allocate memory for object path: %s\n", strerror(errno));
-        exit(1);
+        return ERR_FAIL;
     }
-    snprintf(fullDir, len, ".git/objects/%s/%s", path.dir, path.file);
-    return fullDir;
+    snprintf(*out, len, ".git/objects/%s/%s", path.dir, path.file);
+    return ERR_OK;
 }
 
 int fileExists(const char *path) {
@@ -139,21 +168,28 @@ int fileExists(const char *path) {
 }
 
 
-void assertWriteFlag(const char** argv) {
+ErrorCode assertWriteFlag(const char** argv) {
     const char* flag = argv[2];
     if (strcmp(flag, "-w") != 0) {
         fprintf(stderr, "Expected -w flag for hash-object command\n");
-        exit(1);
+        return ERR_FAIL;
     }
+
+    return ERR_OK;
 }
 
-void assertPrettyFlag(const char** argv) {
+ErrorCode assertPrettyFlag(const char** argv) {
     const char* flag = argv[2];
     if (strcmp(flag, "-p") != 0) {
         fprintf(stderr, "Expected -p flag for cat-file command\n");
-        exit(1);
+        return ERR_FAIL;
     }
+
+    return ERR_OK;
 }   
+
+
+
 
 
 
@@ -164,7 +200,7 @@ int runCommand(int argc, const char *argv[]) {
 
     if (argc < 2) {
         fprintf(stderr, "Usage: ./your_program.sh <command> [<args>]\n");
-        return 1;
+        return ERR_FAIL;
     }
     
     const char *command = argv[1];
@@ -173,32 +209,41 @@ int runCommand(int argc, const char *argv[]) {
         // You can use print statements as follows for debugging, they'll be visible when running tests.
         fprintf(stderr, "Logs from your program will appear here!\n");
 
-        create_dirs();
-        create_headfile();
+        CHECK( create_dirs() );
+        CHECK(create_headfile());
 
         printf("Initialized git directory\n");
 
     } else if(strcmp(command, "hash-object") == 0){
 
-        assertWriteFlag(argv);
+        CHECK( assertWriteFlag(argv) );
 
         const char* fileArg = argv[3];
-        char* contents = readContent(fileArg);
+
+        char* contents; 
+        CHECK( readContent(fileArg, &contents) );
 
         char hash[SHA_DIGEST_LENGTH * 2 + 1];
         applyHash(contents, hash);
         GitObjectPath path = makeGitObjectPath(hash);
-        // printf(hash);
 
-        char* fullDir = getFullDir(path);
+        char* fullDir; 
+        CHECK( getFullDir(path, &fullDir) );
+
 
         if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
             fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
             free(contents);
-            exit(1);
+            free(fullDir);
+            return ERR_FAIL;
         }
 
-        char* fullPath = getFullPath(path);
+        free(fullDir);
+
+
+
+        char* fullPath;
+        CHECK( getFullPath(path, &fullPath) );
         if ( fileExists(fullPath) ) {
             fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
         }
@@ -210,7 +255,8 @@ int runCommand(int argc, const char *argv[]) {
             if (objectFile == NULL) {
                 fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
                 free(contents);
-                exit(1);
+                free(fullPath);
+                return ERR_FAIL;
             }
             fprintf(objectFile, "%s", contents);
             fclose(objectFile);
@@ -222,35 +268,40 @@ int runCommand(int argc, const char *argv[]) {
         free(fullPath);
     } else if (strcmp(command, "cat-file") == 0) {
         
-        assertPrettyFlag(argv);
+        CHECK( assertPrettyFlag(argv) );
 
         const char* hashArg = argv[3];
 
         if (strlen(hashArg) != 40) {
             fprintf(stderr, "Invalid hash length: %s\n", hashArg);
-            exit(1);
+            return ERR_FAIL;
         }
         GitObjectPath path = makeGitObjectPath(hashArg);
-        char* fullPath = getFullPath(path);
+
+        char* fullPath;
+        CHECK( getFullPath(path, &fullPath) );
+
         if ( !fileExists(fullPath) ) {
             fprintf(stderr, "Object file %s does not exist.\n", fullPath);
             free(fullPath);
-            exit(1);
+            return ERR_FAIL;
         }
 
-        char* contents = readContent(fullPath);
+        char* contents; 
+        CHECK( readContent(fullPath, &contents) );
         printf("%s", contents);
 
         free(contents);
         free(fullPath);
+
     }
     
     else {
         fprintf(stderr, "Unknown command %s\n", command);
-        return 1;
+        return ERR_FAIL;
     }
     
-    return 0;
+    return ERR_OK;
 }
 
 // int main(int argc, const char *argv[]) {
