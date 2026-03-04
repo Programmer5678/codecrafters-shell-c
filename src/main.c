@@ -193,7 +193,7 @@ ErrorCode assertPrettyFlag(const char** argv) {
 
 
 
-int runCommand(int argc, const char *argv[]) {
+int runCommand(int argc, const char** argv) {
     // Disable output buffering
     setbuf(stdout, NULL);
     setbuf(stderr, NULL);
@@ -304,6 +304,6 @@ int runCommand(int argc, const char *argv[]) {
     return ERR_OK;
 }
 
-// int main(int argc, const char *argv[]) {
+// int main(int argc, const char** argv) {
 //     return runCommand(argc, argv);
 // }

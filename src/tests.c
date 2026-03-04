@@ -107,41 +107,45 @@ Test(test, gitInit,  .init = setup) {
 
 }
 
-Test(test, hashObject, .init = setup) {
 
-    gitInitSetup();
+static char* createFileSetup(const char* content) {
 
-    char file[] = "/tmp/testfileXXXXXX";
-    int fd = mkstemp(file);
-    if ( fd == -1 ) {
+    char filePath[] = "/tmp/testfileXXXXXX";
+    int fd = mkstemp(filePath);
+    if (fd == -1) {
         fprintf(stderr, "Failed to create temporary file: %s\n", strerror(errno));
         exit(1);
     }
 
-    write(fd, testHashObject.content, strlen(testHashObject.content));
+    write(fd, content, strlen(content));
     close(fd);
-    
-    const char* command[] = {"git", "hash-object", "-w", file};
-    int result = runCommand(4, command );
+
+    return strdup(filePath);
+}
+
+Test(test, hashObject, .init = setup) {
+
+    gitInitSetup();
+
+    char* file = createFileSetup(testHashObject.content);
+
+    char* command[] = {"git", "hash-object", "-w", file};
+    int result = runCommand(4, (const char**)command);
     assertRunCommandSuccessful(result);
+
+    free((void*)file);
 
 }
 
 
 
-//Lets be honest about the following test
-// Tests that cat file can read the contents properly, not the hashing logic
-//That we should test inside the hash-object test
-// And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
-Test(test, catFile, .init = setup) {
 
-    gitInitSetup();
-
+char* createObjectSetup (HashObject obj) {
 
     char objectDirPath[256];
-    snprintf(objectDirPath, sizeof(objectDirPath), ".git/objects/%.2s", testHashObject.expectedHash);
+    snprintf(objectDirPath, sizeof(objectDirPath), ".git/objects/%.2s", obj.expectedHash);
 
-    const char* file = testHashObject.expectedHash + 2;
+    const char* file = obj.expectedHash + 2;
     char objectFilePath[256];
     snprintf(objectFilePath, sizeof(objectFilePath), "%s/%.38s", objectDirPath, file);
 
@@ -154,16 +158,20 @@ Test(test, catFile, .init = setup) {
         fprintf(stderr, "Failed to create object file %s: %s\n", objectFilePath, strerror(errno));
         exit(1);
     }
-    fprintf(objectFile, "%s", testHashObject.content);
+    fprintf(objectFile, "%s", obj.content);
     fclose(objectFile);
 
+    return strdup(objectFilePath);
+}
 
+//Lets be honest about the following test
+// Tests that cat file can read the contents properly, not the hashing logic
+//That we should test inside the hash-object test
+// And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
+Test(test, catFile, .init = setup) {
 
-
-
-
-
-    //SETUP DONE
+    gitInitSetup();
+    char* objectFilePath = createObjectSetup(testHashObject);
 
     const char* command[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
     int result = runCommand(4, command );
@@ -171,6 +179,7 @@ Test(test, catFile, .init = setup) {
 
     FILE* objectFileRead = fopen(objectFilePath, "r");
     cr_assert_not_null(objectFileRead, "Expected object file %s to exist", objectFilePath);
+    free(objectFilePath);
     
     fseek(objectFileRead, 0, SEEK_END);
     long fileSize = ftell(objectFileRead);
