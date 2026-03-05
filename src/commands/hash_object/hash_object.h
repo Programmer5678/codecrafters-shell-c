@@ -7,8 +7,8 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <openssl/sha.h>
-#include "../shared/errors.h"
-#include "../shared/git_object_path.h"
+#include "../../shared/errors.h"
+#include "../../shared/git_object_path/git_object_path.h"
 
 ErrorCode gitHashObject( const char** argv );
 

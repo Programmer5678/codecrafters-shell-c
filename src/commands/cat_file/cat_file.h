@@ -1,7 +1,7 @@
 #ifndef CAT_FILE_H
 #define CAT_FILE_H
 
-#include "../shared/errors.h"
+#include "../../shared/errors.h"
 
 ErrorCode gitCatFile(const char** argv);
 

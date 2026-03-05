@@ -8,8 +8,8 @@
 #include <unistd.h>
 #include <dirent.h>
 
-#include "run_command.h"
-#include "shared/read_content.h"
+#include "run_command/run_command.h"
+#include "shared/read_content/read_content.h"
 
 Test(test, helloWorld) {
     int result = 1 + 1;

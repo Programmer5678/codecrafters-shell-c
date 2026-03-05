@@ -1,7 +1,7 @@
 #ifndef READ_CONTENT_H
 #define READ_CONTENT_H
 
-#include "errors.h"
+#include "../errors.h"
 
 ErrorCode readContent(const char* filePath, char** out);
 

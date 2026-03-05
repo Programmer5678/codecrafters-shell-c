@@ -1,7 +1,7 @@
 #ifndef INIT_H
 #define INIT_H
 
-#include "../shared/errors.h"
+#include "../../shared/errors.h"
 
 ErrorCode gitInit();
 

@@ -1,7 +1,7 @@
 #ifndef GIT_OBJECT_PATH_H
 #define GIT_OBJECT_PATH_H
 
-#include "errors.h"
+#include "../errors.h"
 
 typedef struct{
     char dir[3];

@@ -1,6 +1,6 @@
 #include "hash_object.h"
-#include "../shared/read_content.h"
-#include "../shared/file_exists.h"
+#include "../../shared/read_content/read_content.h"
+#include "../../shared/file/file_exists/file_exists.h"
 
 static void convertToHex(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {

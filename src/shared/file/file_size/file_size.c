@@ -1,4 +1,4 @@
-#include "file_size.h"
+#include "../file_size/file_size.h"
 
 int getFileSize(FILE* file) {
     

@@ -2,11 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include "file_size.h"
+#include "../file/file_size/file_size.h"
 #include "read_content.h"
 
 
-ErrorCode allocateBuffer(int size, char** out) {
+static ErrorCode allocateBuffer(int size, char** out) {
     *out = malloc(size);
 
     if (*out == NULL) {
@@ -17,7 +17,7 @@ ErrorCode allocateBuffer(int size, char** out) {
     return ERR_OK;
 }
 
-ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
+static ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
 
     *out = fopen(filePath, mode);
     if (*out == NULL) {

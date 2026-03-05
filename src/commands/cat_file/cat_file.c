@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cat_file.h"
-#include "../shared/read_content.h"
-#include "../shared/git_object_path.h"
-#include "../shared/file_exists.h"
+#include "../../shared/read_content/read_content.h"
+#include "../../shared/git_object_path/git_object_path.h"
+#include "../../shared/file/file_exists/file_exists.h"
 
 ErrorCode assertPrettyFlag(const char** argv) {
     const char* flag = argv[2];
