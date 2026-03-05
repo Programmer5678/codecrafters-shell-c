@@ -129,6 +129,111 @@ ErrorCode assertPrettyFlag(const char** argv) {
 
 
 
+ErrorCode gitInit(){
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    fprintf(stderr, "Logs from your program will appear here!\n");
+
+    CHECK( create_dirs() );
+    CHECK( create_headfile() );
+
+    printf("Initialized git directory\n");
+
+    return ERR_OK;
+}
+
+
+
+ErrorCode gitHashObject( const char** argv ){
+
+    CHECK( assertWriteFlag(argv) );
+
+    const char* fileArg = argv[3];
+
+    char* contents; 
+    CHECK( readContent(fileArg, &contents) );
+
+    char hash[SHA_DIGEST_LENGTH * 2 + 1];
+    applyHash(contents, hash);
+    GitObjectPath path = makeGitObjectPath(hash);
+
+    char* fullDir; 
+    CHECK( getFullDir(path, &fullDir) );
+
+
+    if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
+        fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
+        free(contents);
+        free(fullDir);
+        return ERR_FAIL;
+    }
+
+    free(fullDir);
+
+
+
+    char* fullPath;
+    CHECK( getFullPath(path, &fullPath) );
+    if ( fileExists(fullPath) ) {
+        fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
+    }
+
+    else{ 
+
+        FILE* objectFile = fopen(fullPath, "w");
+        
+        if (objectFile == NULL) {
+            fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
+            free(contents);
+            free(fullPath);
+            return ERR_FAIL;
+        }
+        fprintf(objectFile, "%s", contents);
+        fclose(objectFile);
+
+        printf("%s\n    ", hash);
+    }   
+
+    free(contents);
+    free(fullPath);
+
+    return ERR_OK;
+
+}
+
+
+
+
+
+ErrorCode gitCatFile(const char** argv) {
+    CHECK( assertPrettyFlag(argv) );
+
+    const char* hashArg = argv[3];
+
+    if (strlen(hashArg) != 40) {
+        fprintf(stderr, "Invalid hash length: %s\n", hashArg);
+        return ERR_FAIL;
+    }
+    GitObjectPath path = makeGitObjectPath(hashArg);
+
+    char* fullPath;
+    CHECK( getFullPath(path, &fullPath) );
+
+    if ( !fileExists(fullPath) ) {
+        fprintf(stderr, "Object file %s does not exist.\n", fullPath);
+        free(fullPath);
+        return ERR_FAIL;
+    }
+
+    char* contents; 
+    CHECK( readContent(fullPath, &contents) );
+    printf("%s", contents);
+
+    free(contents);
+    free(fullPath);
+
+    return ERR_OK;
+}
+
 
 
 
@@ -145,94 +250,11 @@ int runCommand(int argc, const char** argv) {
     const char *command = argv[1];
 
     if (strcmp(command, "init") == 0) {
-        // You can use print statements as follows for debugging, they'll be visible when running tests.
-        fprintf(stderr, "Logs from your program will appear here!\n");
-
-        CHECK( create_dirs() );
-        CHECK(create_headfile());
-
-        printf("Initialized git directory\n");
-
+        CHECK( gitInit() );        
     } else if(strcmp(command, "hash-object") == 0){
-
-        CHECK( assertWriteFlag(argv) );
-
-        const char* fileArg = argv[3];
-
-        char* contents; 
-        CHECK( readContent(fileArg, &contents) );
-
-        char hash[SHA_DIGEST_LENGTH * 2 + 1];
-        applyHash(contents, hash);
-        GitObjectPath path = makeGitObjectPath(hash);
-
-        char* fullDir; 
-        CHECK( getFullDir(path, &fullDir) );
-
-
-        if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
-            fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
-            free(contents);
-            free(fullDir);
-            return ERR_FAIL;
-        }
-
-        free(fullDir);
-
-
-
-        char* fullPath;
-        CHECK( getFullPath(path, &fullPath) );
-        if ( fileExists(fullPath) ) {
-            fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
-        }
-
-        else{ 
-
-            FILE* objectFile = fopen(fullPath, "w");
-            
-            if (objectFile == NULL) {
-                fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
-                free(contents);
-                free(fullPath);
-                return ERR_FAIL;
-            }
-            fprintf(objectFile, "%s", contents);
-            fclose(objectFile);
-
-            printf("%s\n    ", hash);
-        }   
-
-        free(contents);
-        free(fullPath);
+        CHECK( gitHashObject(argv) );
     } else if (strcmp(command, "cat-file") == 0) {
-        
-        CHECK( assertPrettyFlag(argv) );
-
-        const char* hashArg = argv[3];
-
-        if (strlen(hashArg) != 40) {
-            fprintf(stderr, "Invalid hash length: %s\n", hashArg);
-            return ERR_FAIL;
-        }
-        GitObjectPath path = makeGitObjectPath(hashArg);
-
-        char* fullPath;
-        CHECK( getFullPath(path, &fullPath) );
-
-        if ( !fileExists(fullPath) ) {
-            fprintf(stderr, "Object file %s does not exist.\n", fullPath);
-            free(fullPath);
-            return ERR_FAIL;
-        }
-
-        char* contents; 
-        CHECK( readContent(fullPath, &contents) );
-        printf("%s", contents);
-
-        free(contents);
-        free(fullPath);
-
+        CHECK( gitCatFile(argv) );
     }
     
     else {
