@@ -5,8 +5,10 @@
 #include <errno.h>
 #include <openssl/sha.h>
 #include "main.h"
+#include "commands/cat_file.h"
 #include "shared/read_content.h"
-
+#include "shared/git_object_path.h"
+#include "shared/file_exists.h"
 
 
 ErrorCode create_dirs() {
@@ -56,19 +58,6 @@ void applyHash(const char* content, char* hash) {
     convertToHex(rawHash, hash);
 }
 
-typedef struct{
-    char dir[3];
-    char file[39];
-} GitObjectPath;
-
-GitObjectPath makeGitObjectPath(const char* hash) {
-    GitObjectPath path;
-    strncpy( path.dir, hash, sizeof(path.dir) - 1 );
-    path.dir[sizeof(path.dir) - 1] = '\0'; // Null-terminate the directory string
-    strncpy(path.file, hash + 2, sizeof(path.file) - 1);
-    path.file[sizeof(path.file) - 1] = '\0'; // Null-terminate the file string
-    return path;
-}
 
 ErrorCode getFullDir(GitObjectPath path, char** out) {
 
@@ -85,26 +74,9 @@ ErrorCode getFullDir(GitObjectPath path, char** out) {
     return ERR_OK;
 }
 
-ErrorCode getFullPath(GitObjectPath path, char** out) {
 
-    const size_t len = snprintf(NULL, 0, ".git/objects/%s/%s", path.dir, path.file) + 1;
-    *out = malloc(len);
-    if (*out == NULL) {
-        fprintf(stderr, "Failed to allocate memory for object path: %s\n", strerror(errno));
-        return ERR_FAIL;
-    }
-    snprintf(*out, len, ".git/objects/%s/%s", path.dir, path.file);
-    return ERR_OK;
-}
 
-int fileExists(const char *path) {
-    FILE *file = fopen(path, "r"); // try opening for reading
-    if (file) {
-        fclose(file); // file exists, close it
-        return 1;
-    }
-    return 0; // file doesn't exist
-}
+
 
 
 ErrorCode assertWriteFlag(const char** argv) {
@@ -117,15 +89,6 @@ ErrorCode assertWriteFlag(const char** argv) {
     return ERR_OK;
 }
 
-ErrorCode assertPrettyFlag(const char** argv) {
-    const char* flag = argv[2];
-    if (strcmp(flag, "-p") != 0) {
-        fprintf(stderr, "Expected -p flag for cat-file command\n");
-        return ERR_FAIL;
-    }
-
-    return ERR_OK;
-}   
 
 
 
@@ -201,38 +164,6 @@ ErrorCode gitHashObject( const char** argv ){
 }
 
 
-
-
-
-ErrorCode gitCatFile(const char** argv) {
-    CHECK( assertPrettyFlag(argv) );
-
-    const char* hashArg = argv[3];
-
-    if (strlen(hashArg) != 40) {
-        fprintf(stderr, "Invalid hash length: %s\n", hashArg);
-        return ERR_FAIL;
-    }
-    GitObjectPath path = makeGitObjectPath(hashArg);
-
-    char* fullPath;
-    CHECK( getFullPath(path, &fullPath) );
-
-    if ( !fileExists(fullPath) ) {
-        fprintf(stderr, "Object file %s does not exist.\n", fullPath);
-        free(fullPath);
-        return ERR_FAIL;
-    }
-
-    char* contents; 
-    CHECK( readContent(fullPath, &contents) );
-    printf("%s", contents);
-
-    free(contents);
-    free(fullPath);
-
-    return ERR_OK;
-}
 
 
 
