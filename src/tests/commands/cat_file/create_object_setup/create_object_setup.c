@@ -4,7 +4,7 @@
 #include <sys/stat.h>   // mkdir
 #include <sys/types.h>  // required by some systems for mkdir
 #include <stdlib.h>     // sometimes needed for strdup on some systems
-#include "setup.h"
+#include "create_object_setup.h"
 
 char* createObjectSetup (HashObject obj) {
 

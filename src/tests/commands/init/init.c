@@ -4,7 +4,7 @@
 #include "../../shared/assert_run_command/assert_run_command.h"
 #include "../../shared/setup/global_setup/global_setup.h"
 #include "assert_fresh_repo/assert_fresh_repo.h"
-#include "setup/init_setup.h"
+#include "init_setup/init_setup.h"
 
 Test(test, gitInit,  .init = globalSetup) {
     

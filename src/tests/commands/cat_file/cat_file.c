@@ -1,8 +1,8 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>   // <--- needed for cr_redirect_stdout(), cr_redirect
 #include "../../shared/setup/global_setup/global_setup.h"
-#include "../init/setup/init_setup.h"
-#include "setup/setup.h"
+#include "../init/init_setup/init_setup.h"
+#include "create_object_setup/create_object_setup.h"
 #include "../../shared/setup/hash_object/test_hash_object.h"
 #include "../../shared/assert_run_command/assert_run_command.h"
 #include "../../../run_command/run_command.h"
