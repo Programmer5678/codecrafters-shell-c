@@ -45,6 +45,38 @@ static ErrorCode assertWriteFlag(const char** argv) {
     return ERR_OK;
 }
 
+static ErrorCode createDir(GitObjectPath path, char* contents){
+    char* fullDir; 
+    CHECK( getFullDir(path, &fullDir) );
+
+    if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
+        fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
+        free(contents);
+        free(fullDir);
+        return ERR_FAIL;
+    }
+
+    free(fullDir);
+
+    return ERR_OK;
+}
+
+static void err_already_exists(const char* fullPath) {
+    fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
+}
+
+static ErrorCode createFile(const char* fullPath, const char* contents) {
+    FILE* objectFile = fopen(fullPath, "w");
+    
+    if (objectFile == NULL) {
+        fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
+        return ERR_FAIL;
+    }
+    fprintf(objectFile, "%s", contents);
+    fclose(objectFile);
+    return ERR_OK;
+}   
+
 ErrorCode gitHashObject( const char** argv ){
 
     CHECK( assertWriteFlag(argv) );
@@ -58,41 +90,17 @@ ErrorCode gitHashObject( const char** argv ){
     applyHash(contents, hash);
     GitObjectPath path = makeGitObjectPath(hash);
 
-    char* fullDir; 
-    CHECK( getFullDir(path, &fullDir) );
-
-
-    if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
-        fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
-        free(contents);
-        free(fullDir);
-        return ERR_FAIL;
-    }
-
-    free(fullDir);
-
-
-
+    CHECK( createDir(path, contents) );
+    
     char* fullPath;
     CHECK( getFullPath(path, &fullPath) );
+
     if ( fileExists(fullPath) ) {
-        fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
+        err_already_exists(fullPath);
     }
 
     else{ 
-
-        FILE* objectFile = fopen(fullPath, "w");
-        
-        if (objectFile == NULL) {
-            fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
-            free(contents);
-            free(fullPath);
-            return ERR_FAIL;
-        }
-        fprintf(objectFile, "%s", contents);
-        fclose(objectFile);
-
-        printf("%s\n    ", hash);
+        CHECK( createFile(fullPath, contents) );
     }   
 
     free(contents);
