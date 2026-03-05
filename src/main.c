@@ -5,17 +5,7 @@
 #include <errno.h>
 #include <openssl/sha.h>
 #include "main.h"
-
-#define CHECK(return_code) do { \
-    int rc = (return_code); \
-    if (rc != 0) \
-        return rc; \
-} while(0)
-
-typedef enum {
-    ERR_OK = 0,
-    ERR_FAIL = 1
-} ErrorCode;
+#include "shared/read_content.h"
 
 
 
@@ -46,55 +36,8 @@ ErrorCode create_headfile() {
     return ERR_OK;
 }
 
-int getFileSize(FILE* file) {
-    
-    fseek(file, 0, SEEK_END);
-    long fileSize = ftell(file);
-    fseek(file, 0, SEEK_SET);
-    
-    return fileSize;
-}
 
-ErrorCode allocateBuffer(int size, char** out) {
-    *out = malloc(size);
 
-    if (*out == NULL) {
-        fprintf(stderr, "Failed to allocate memory: %s\n", strerror(errno)); 
-        return ERR_FAIL;
-    }
-
-    return ERR_OK;
-}
-
-ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
-
-    *out = fopen(filePath, mode);
-    if (*out == NULL) {
-        fprintf(stderr, "Failed to open file %s: %s\n", filePath, strerror(errno));
-        return ERR_FAIL;
-    }
-    return ERR_OK;
-}
-
-ErrorCode readContent(const char* filePath, char** out) {
-
-    FILE* file;
-    if (openFile(filePath, "rb", &file) != ERR_OK) {
-        return ERR_FAIL;
-    }
-    
-    int fileSize = getFileSize(file);
-
-    if (allocateBuffer(fileSize, out) != ERR_OK) {
-        fclose(file);
-        return ERR_FAIL;
-    }
-
-    fread(*out, 1, fileSize, file);
-    fclose(file);
-        
-    return ERR_OK;
-}
 
 void convertToHex(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {
@@ -112,10 +55,6 @@ void applyHash(const char* content, char* hash) {
 
     convertToHex(rawHash, hash);
 }
-
-
-
-
 
 typedef struct{
     char dir[3];

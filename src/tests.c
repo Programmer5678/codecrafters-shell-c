@@ -1,6 +1,5 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>   // <--- needed for cr_redirect_stdout(), cr_redirect_stderr()
-#include "main.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +7,9 @@
 #include <errno.h>
 #include <unistd.h>
 #include <dirent.h>
+
+#include "main.h"
+#include "shared/read_content.h"
 
 Test(test, helloWorld) {
     int result = 1 + 1;
