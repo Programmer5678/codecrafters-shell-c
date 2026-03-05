@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <dirent.h>
 
-#include "main.h"
+#include "run_command.h"
 #include "shared/read_content.h"
 
 Test(test, helloWorld) {
