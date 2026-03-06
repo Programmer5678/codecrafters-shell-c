@@ -15,31 +15,39 @@
 // And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
 Test(test, catFile, .init = globalSetup) {
 
-    StringBuilder stdoutBuffer = emptyStringBuilder();
-    gitInitSetup(&stdoutBuffer);
+    StringBuilder ignore = emptyStringBuilder();
+    gitInitSetup(&ignore);
+    freeStringBuilder(ignore);
+
     char* objectFilePath = createObjectSetup(testHashObject);
 
+    StringBuilder catFileStdout = emptyStringBuilder();
+
     const char* command[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
-    int result = runCommand(4, command, &stdoutBuffer );
-    freeStringBuilder(stdoutBuffer);
+    int result = runCommand(4, command, &catFileStdout );
+    
     assertRunCommandSuccessful(result);
 
     FILE* objectFileRead = fopen(objectFilePath, "r");
     cr_assert_not_null(objectFileRead, "Expected object file %s to exist", objectFilePath);
     free(objectFilePath);
-    
+
+    //assert file content = content after cat file. well this should be case before anyways.
     fseek(objectFileRead, 0, SEEK_END);
     long fileSize = ftell(objectFileRead);
     fseek(objectFileRead, 0, SEEK_SET);
     
-    char* buffer = malloc(fileSize + 1);
-    fread(buffer, 1, fileSize, objectFileRead);
-    buffer[fileSize] = '\0';
+    char* contents = malloc(fileSize + 1);
+    fread(contents, 1, fileSize, objectFileRead);
+    contents[fileSize] = '\0';
     
-    cr_assert_str_eq(buffer, testHashObject.content, "Expected cat-file to output '%s' but got '%s'",
-        testHashObject.content, buffer);
+    cr_assert_str_eq( contents, data(catFileStdout) );
 
-    free(buffer);
+    // cr_assert_str_eq(buffer, testHashObject.content, "Expected cat-file to output '%s' but got '%s'",
+    //     testHashObject.content, buffer);
+
+    free(contents);
+    freeStringBuilder(catFileStdout);
     fclose(objectFileRead);
 
 }
