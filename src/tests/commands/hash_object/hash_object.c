@@ -9,15 +9,16 @@
 #include <unistd.h>
 #include <dirent.h>
 
-#include "../../shared/setup/global_setup/global_setup.h"
-#include "../../shared/setup/hash_object/test_hash_object.h"
+#include "../../support/setup/global_setup/global_setup.h"
+#include "../../support/setup/hash_object/test_hash_object.h"
 #include "../init/init_setup/init_setup.h"
-#include "../../shared/assert_run_command/assert_run_command.h"
+#include "../../support/assert_run_command/assert_run_command.h"
 #include "create_file_setup/create_file_setup.h"
 #include "../../../run_command/run_command.h"
 
 Test(test, hashObject, .init = globalSetup) {
 
+    gitInitSetup();
 
     char* file = createFileSetup(testHashObject.content);
 
@@ -25,8 +26,8 @@ Test(test, hashObject, .init = globalSetup) {
     int result = runCommand(4, (const char**)command);
     assertRunCommandSuccessful(result);
 
-    char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
-    snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
+    // char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
+    // snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
 
     // cr_assert_stdout_eq_str(expectedOut,
     //     "Expected hash-object to output '%s'", testHashObject.expectedHash);
