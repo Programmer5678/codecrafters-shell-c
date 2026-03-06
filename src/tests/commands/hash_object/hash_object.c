@@ -9,7 +9,6 @@
 #include <unistd.h>
 #include <dirent.h>
 
-//Fix these inits --> moved this file from tests/test.c to tests/commands/hash_object/hash_object.c
 #include "../../shared/setup/global_setup/global_setup.h"
 #include "../../shared/setup/hash_object/test_hash_object.h"
 #include "../init/init_setup/init_setup.h"
@@ -19,7 +18,6 @@
 
 Test(test, hashObject, .init = globalSetup) {
 
-    gitInitSetup();
 
     char* file = createFileSetup(testHashObject.content);
 
@@ -27,6 +25,17 @@ Test(test, hashObject, .init = globalSetup) {
     int result = runCommand(4, (const char**)command);
     assertRunCommandSuccessful(result);
 
+    char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
+    snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
+
+    // cr_assert_stdout_eq_str(expectedOut,
+    //     "Expected hash-object to output '%s'", testHashObject.expectedHash);
+
+    // cr_get_stdout();
+
+    // testHashObject.expectedHash; // Just to make sure we reference the expected hash and it doesn't get optimized out, since we're not directly asserting on it here.
+
+    // //Do we rehash? nah we make sure thhat in hash/ we have the content
     free((void*)file);
 
 }

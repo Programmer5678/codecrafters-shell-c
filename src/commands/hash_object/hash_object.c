@@ -101,6 +101,7 @@ ErrorCode gitHashObject( const char** argv ){
 
     else{ 
         CHECK( createFile(fullPath, contents) );
+        puts( hash );
     }   
 
     free(contents);
