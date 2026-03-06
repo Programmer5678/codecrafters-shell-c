@@ -9,22 +9,37 @@
 #include "../../support/setup/hash_object/test_hash_object.h"     // for testHashObject // need to include this or define struct
 #include "../../support/setup/global_setup/global_setup.h"
 
-Test(test, combinedHashCat, .init = globalSetup) {
-
-    char* file = createFileSetup( testHashObject.content );
-
+static void runGitInit() {
     StringBuilder ignored = emptyStringBuilder();
     gitInitSetup(&ignored);
+    freeStringBuilder(ignored);
+}
+
+static void runHashNewFile(const char* content){
+    StringBuilder ignored = emptyStringBuilder();
+    char* file = createFileSetup( content );
     char* hashCommand[] = {"git", "hash-object", "-w", file};
     runCommand(4, (const char**)hashCommand, &ignored);
     freeStringBuilder(ignored);
-
     free((void*)file);
+}
+
+static void assertStdoutMatchFileContent( StringBuilder catStdout, const char* content){
+    cr_assert_str_eq(data(catStdout), testHashObject.content);
+}
+
+Test(test, combinedHashCat, .init = globalSetup) {
+
+    runGitInit();
+    runHashNewFile( testHashObject.content );    
 
     StringBuilder catStdout = emptyStringBuilder();
+
     const char* catCommand[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
-    int result = runCommand(4, catCommand, &catStdout );
-    cr_assert_str_eq(data(catStdout), testHashObject.content);
+    runCommand(4, catCommand, &catStdout );
+    
+    assertStdoutMatchFileContent(catStdout, testHashObject.content);
+
     freeStringBuilder(catStdout);
 
 }
