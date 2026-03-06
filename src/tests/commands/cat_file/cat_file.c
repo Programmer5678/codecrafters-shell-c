@@ -6,6 +6,8 @@
 #include "../../support/setup/hash_object/test_hash_object.h"
 #include "../../support/assert_run_command/assert_run_command.h"
 #include "../../../run_command/run_command.h"
+#include "../../../shared/string_builder/string_builder.h"
+
 
 //Lets be honest about the following test
 // Tests that cat file can read the contents properly, not the hashing logic
@@ -13,11 +15,13 @@
 // And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
 Test(test, catFile, .init = globalSetup) {
 
-    gitInitSetup();
+    StringBuilder stdoutBuffer = emptyStringBuilder();
+    gitInitSetup(&stdoutBuffer);
     char* objectFilePath = createObjectSetup(testHashObject);
 
     const char* command[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
-    int result = runCommand(4, command );
+    int result = runCommand(4, command, &stdoutBuffer );
+    freeStringBuilder(stdoutBuffer);
     assertRunCommandSuccessful(result);
 
     FILE* objectFileRead = fopen(objectFilePath, "r");

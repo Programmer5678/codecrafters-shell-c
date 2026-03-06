@@ -6,6 +6,7 @@
 #include "../../shared/git_object_path/git_object_path.h"
 #include "../../shared/file/file_exists/file_exists.h"
 
+
 ErrorCode assertPrettyFlag(const char** argv) {
     const char* flag = argv[2];
     if (strcmp(flag, "-p") != 0) {
@@ -16,7 +17,7 @@ ErrorCode assertPrettyFlag(const char** argv) {
     return ERR_OK;
 }   
 
-ErrorCode gitCatFile(const char** argv) {
+ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
     CHECK( assertPrettyFlag(argv) );
 
     const char* hashArg = argv[3];
@@ -38,7 +39,7 @@ ErrorCode gitCatFile(const char** argv) {
 
     char* contents; 
     CHECK( readContent(fullPath, &contents) );
-    printf("%s", contents);
+    *stdoutBuffer = append(*stdoutBuffer, contents);
 
     free(contents);
     free(fullPath);

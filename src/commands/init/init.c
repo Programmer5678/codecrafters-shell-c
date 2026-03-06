@@ -33,14 +33,14 @@ static ErrorCode create_headfile() {
     return ERR_OK;
 }       
 
-ErrorCode gitInit(){
+ErrorCode gitInit(StringBuilder* stdoutBuffer){
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     fprintf(stderr, "Logs from your program will appear here!\n");
 
     CHECK( create_dirs() );
     CHECK( create_headfile() );
 
-    printf("Initialized git directory\n");
+    *stdoutBuffer = append(*stdoutBuffer, "Initialized git directory\n");
 
     return ERR_OK;
 }

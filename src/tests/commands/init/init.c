@@ -3,13 +3,15 @@
 
 #include "../../support/assert_run_command/assert_run_command.h"
 #include "../../support/setup/global_setup/global_setup.h"
+#include "../../../shared/string_builder/string_builder.h"
 #include "assert_fresh_repo/assert_fresh_repo.h"
 #include "init_setup/init_setup.h"
 
-Test(test, gitInit,  .init = globalSetup) {
+Test(test, gitInit, .init = globalSetup) {
     
-    int result = gitInitSetup();
-
+    StringBuilder stdoutBuffer = emptyStringBuilder();
+    int result = gitInitSetup(&stdoutBuffer);
+    freeStringBuilder(stdoutBuffer);
     assertRunCommandSuccessful(result);
     assertFreshRepo();
 

@@ -1,6 +1,7 @@
 #include "hash_object.h"
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/file/file_exists/file_exists.h"
+#include "../../shared/string_builder/string_builder.h"
 
 static void convertToHex(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {
@@ -77,7 +78,7 @@ static ErrorCode createFile(const char* fullPath, const char* contents) {
     return ERR_OK;
 }   
 
-ErrorCode gitHashObject( const char** argv ){
+ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
     CHECK( assertWriteFlag(argv) );
 
@@ -101,7 +102,9 @@ ErrorCode gitHashObject( const char** argv ){
 
     else{ 
         CHECK( createFile(fullPath, contents) );
-        printf( "%s\n", hash );
+
+        *stdoutBuffer = append(*stdoutBuffer, hash);
+        *stdoutBuffer = append(*stdoutBuffer, "\n");
     }   
 
     free(contents);

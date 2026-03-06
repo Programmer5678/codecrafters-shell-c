@@ -15,15 +15,16 @@
 #include "../../support/assert_run_command/assert_run_command.h"
 #include "create_file_setup/create_file_setup.h"
 #include "../../../run_command/run_command.h"
+#include "../../../shared/string_builder/string_builder.h"
 
 Test(test, hashObject, .init = globalSetup) {
 
-    gitInitSetup();
-
     char* file = createFileSetup(testHashObject.content);
-
+    StringBuilder stdoutBuffer = emptyStringBuilder();
+    gitInitSetup(&stdoutBuffer);
     char* command[] = {"git", "hash-object", "-w", file};
-    int result = runCommand(4, (const char**)command);
+    int result = runCommand(4, (const char**)command, &stdoutBuffer);
+    freeStringBuilder(stdoutBuffer);
     assertRunCommandSuccessful(result);
 
     // char expectedOut[42];  // 40 hex chars + 1 newline + 1 null

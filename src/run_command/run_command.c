@@ -8,7 +8,7 @@
 #include "../shared/git_object_path/git_object_path.h"
 #include "../shared/file/file_exists/file_exists.h"
 
-int runCommand(int argc, const char** argv) {
+int runCommand(int argc, const char** argv, StringBuilder* stdoutBuffer) {
     // Disable output buffering
     setbuf(stdout, NULL);
     setbuf(stderr, NULL);
@@ -21,11 +21,11 @@ int runCommand(int argc, const char** argv) {
     const char *command = argv[1];
 
     if (strcmp(command, "init") == 0) {
-        CHECK( gitInit() );        
+        CHECK( gitInit(stdoutBuffer) );        
     } else if(strcmp(command, "hash-object") == 0){
-        CHECK( gitHashObject(argv) );
+        CHECK( gitHashObject(argv, stdoutBuffer) );
     } else if (strcmp(command, "cat-file") == 0) {
-        CHECK( gitCatFile(argv) );
+        CHECK( gitCatFile(argv, stdoutBuffer) );
     }
     
     else {

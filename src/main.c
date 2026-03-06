@@ -1,6 +1,12 @@
+#include <stdio.h>
+
 #include "run_command/run_command.h"
+#include "shared/string_builder/string_builder.h"
 
 // int main(int argc, const char** argv) {
-//     return runCommand(argc, argv);
+//     StringBuilder stdoutBuffer = emptyStringBuilder();
+//     int result = runCommand(argc, argv, &stdoutBuffer);
+//     printf( "%s", data(stdoutBuffer) );
+//     return result;
 // }
 
