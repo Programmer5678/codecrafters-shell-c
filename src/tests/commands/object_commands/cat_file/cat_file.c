@@ -7,7 +7,7 @@
 #include "../../../support/assert_run_command/assert_run_command.h"
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
-
+#include "../../../../shared/read_content/read_content.h"
 
 //Lets be honest about the following test
 // Tests that cat file can read the contents properly, not the hashing logic
@@ -28,27 +28,14 @@ Test(test, catFile, .init = globalSetup) {
     
     assertRunCommandSuccessful(result);
 
-    FILE* objectFileRead = fopen(objectFilePath, "r");
-    cr_assert_not_null(objectFileRead, "Expected object file %s to exist", objectFilePath);
+    char* contents; 
+    cr_assert_eq( readContent(objectFilePath, &contents), ERR_OK, "Failed read from git object.");
     free(objectFilePath);
-
-    //assert file content = content after cat file. well this should be case before anyways.
-    fseek(objectFileRead, 0, SEEK_END);
-    long fileSize = ftell(objectFileRead);
-    fseek(objectFileRead, 0, SEEK_SET);
-    
-    char* contents = malloc(fileSize + 1);
-    fread(contents, 1, fileSize, objectFileRead);
-    contents[fileSize] = '\0';
     
     cr_assert_str_eq( contents, data(catFileStdout) );
 
-    // cr_assert_str_eq(buffer, testHashObject.content, "Expected cat-file to output '%s' but got '%s'",
-    //     testHashObject.content, buffer);
-
     free(contents);
     freeStringBuilder(catFileStdout);
-    fclose(objectFileRead);
 
 }
 
