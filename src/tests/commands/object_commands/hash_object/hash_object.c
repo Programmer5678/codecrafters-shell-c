@@ -9,14 +9,14 @@
 #include <unistd.h>
 #include <dirent.h>
 
-#include "../../support/setup/global_setup/global_setup.h"
-#include "../../support/setup/hash_object/test_hash_object.h"
-#include "../init/init_setup/init_setup.h"
-#include "../../support/assert_run_command/assert_run_command.h"
 #include "create_file_setup/create_file_setup.h"
-#include "../../../run_command/run_command.h"
-#include "../../../shared/string_builder/string_builder.h"
-#include "../../../shared/read_content/read_content.h"
+#include "../../../support/setup/global_setup/global_setup.h"
+#include "../../../support/setup/hash_object/test_hash_object.h"
+#include "../../init/init_setup/init_setup.h"
+#include "../../../support/assert_run_command/assert_run_command.h"
+#include "../../../../run_command/run_command.h"
+#include "../../../../shared/string_builder/string_builder.h"
+#include "../../../../shared/read_content/read_content.h"
 
 static void runGitInit(){
 
