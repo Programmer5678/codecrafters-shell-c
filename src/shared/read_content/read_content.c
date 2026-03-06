@@ -6,10 +6,10 @@
 #include "read_content.h"
 
 
-static ErrorCode allocateBuffer(int size, char** out) {
-    *out = malloc(size);
+static ErrorCode allocateBuffer(int size, char** result) {
+    *result = malloc(size);
 
-    if (*out == NULL) {
+    if (*result == NULL) {
         fprintf(stderr, "Failed to allocate memory: %s\n", strerror(errno)); 
         return ERR_FAIL;
     }
@@ -17,10 +17,10 @@ static ErrorCode allocateBuffer(int size, char** out) {
     return ERR_OK;
 }
 
-static ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
+static ErrorCode openFile(const char* filePath, const char* mode, FILE** result) {
 
-    *out = fopen(filePath, mode);
-    if (*out == NULL) {
+    *result = fopen(filePath, mode);
+    if (*result == NULL) {
         fprintf(stderr, "Failed to open file %s: %s\n", filePath, strerror(errno));
         return ERR_FAIL;
     }
@@ -28,7 +28,7 @@ static ErrorCode openFile(const char* filePath, const char* mode, FILE** out) {
 }
 
 
-ErrorCode readContent(const char* filePath, char** out) {
+ErrorCode readContent(const char* filePath, char** result) {
 
     FILE* file;
     if (openFile(filePath, "rb", &file) != ERR_OK) {
@@ -37,12 +37,12 @@ ErrorCode readContent(const char* filePath, char** out) {
     
     int fileSize = getFileSize(file);
 
-    if (allocateBuffer(fileSize, out) != ERR_OK) {
+    if (allocateBuffer(fileSize, result) != ERR_OK) {
         fclose(file);
         return ERR_FAIL;
     }
 
-    fread(*out, 1, fileSize, file);
+    fread(*result, 1, fileSize, file);
     fclose(file);
         
     return ERR_OK;

@@ -34,7 +34,7 @@ Test(test, hashObject, .init = globalSetup) {
 
     // cr_get_stdout();
 
-    // testHashObject.expectedHash; // Just to make sure we reference the expected hash and it doesn't get optimized out, since we're not directly asserting on it here.
+    // testHashObject.expectedHash; // Just to make sure we reference the expected hash and it doesn't get optimized result, since we're not directly asserting on it here.
 
     // //Do we rehash? nah we make sure thhat in hash/ we have the content
     free((void*)file);

@@ -3,6 +3,6 @@
 
 #include "../errors.h"
 
-ErrorCode readContent(const char* filePath, char** out);
+ErrorCode readContent(const char* filePath, char** result);
 
 #endif

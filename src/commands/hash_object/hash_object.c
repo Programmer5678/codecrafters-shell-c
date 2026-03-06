@@ -20,18 +20,18 @@ static void applyHash(const char* content, char* hash) {
 }
 
 
-static ErrorCode getFullDir(GitObjectPath path, char** out) {
+static ErrorCode getFullDir(GitObjectPath path, char** result) {
 
     const char* PREFIX = ".git/objects/";
 
     const size_t len = snprintf(NULL, 0, ".git/objects/%s", path.dir) + 1; // +1 for null terminator
-    *out= malloc(len);
+    *result= malloc(len);
 
-    if (*out == NULL) {
+    if (*result == NULL) {
         fprintf(stderr, "Failed to allocate memory for object directory path: %s\n", strerror(errno));
         return ERR_FAIL;
     }
-    snprintf(*out, len, ".git/objects/%s", path.dir);
+    snprintf(*result, len, ".git/objects/%s", path.dir);
     return ERR_OK;
 }
 
@@ -101,7 +101,7 @@ ErrorCode gitHashObject( const char** argv ){
 
     else{ 
         CHECK( createFile(fullPath, contents) );
-        puts( hash );
+        printf( "%s\n", hash );
     }   
 
     free(contents);

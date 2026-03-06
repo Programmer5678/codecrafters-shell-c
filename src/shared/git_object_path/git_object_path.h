@@ -10,6 +10,6 @@ typedef struct{
 
 
 GitObjectPath makeGitObjectPath(const char* hash);
-ErrorCode getFullPath(GitObjectPath path, char** out);
+ErrorCode getFullPath(GitObjectPath path, char** result);
 
 #endif // GIT_OBJECT_PATH_H

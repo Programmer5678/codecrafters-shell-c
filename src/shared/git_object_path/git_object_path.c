@@ -13,14 +13,14 @@ GitObjectPath makeGitObjectPath(const char* hash) {
     return path;
 }
 
-ErrorCode getFullPath(GitObjectPath path, char** out) {
+ErrorCode getFullPath(GitObjectPath path, char** result) {
 
     const size_t len = snprintf(NULL, 0, ".git/objects/%s/%s", path.dir, path.file) + 1;
-    *out = malloc(len);
-    if (*out == NULL) {
+    *result = malloc(len);
+    if (*result == NULL) {
         fprintf(stderr, "Failed to allocate memory for object path: %s\n", strerror(errno));
         return ERR_FAIL;
     }
-    snprintf(*out, len, ".git/objects/%s/%s", path.dir, path.file);
+    snprintf(*result, len, ".git/objects/%s/%s", path.dir, path.file);
     return ERR_OK;
 }
