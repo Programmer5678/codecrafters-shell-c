@@ -24,7 +24,7 @@ static StringBuilder increaseSize(StringBuilder sb) {
 
 StringBuilder append(StringBuilder sb, const char* st) {
     size_t newLength = strlen(sb._data) + strlen(st);
-    if (newLength + 1 >= sb._size) {
+    while (newLength + 1 >= sb._size) {
         sb = increaseSize(sb);
     }
     strcat(sb._data, st);
