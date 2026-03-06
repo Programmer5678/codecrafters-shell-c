@@ -16,7 +16,7 @@
 #include "create_file_setup/create_file_setup.h"
 #include "../../../run_command/run_command.h"
 #include "../../../shared/string_builder/string_builder.h"
-
+#include "../../../shared/read_content/read_content.h"
 
 static void runGitInit(){
 
@@ -33,10 +33,20 @@ static void assertStdoutMatchesHash( StringBuilder hashObjectStdout  ){
                         data(hashObjectStdout), expectedOut );
 }
 
+static void assertGitObject(){
+
+    char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
+    sprintf( objPath, ".git/objects/%.2s/%.38s", testHashObject.expectedHash, testHashObject.expectedHash+2);
+
+    char* objContent;
+    cr_assert_eq( readContent(objPath, &objContent), ERR_OK);
+    cr_assert_str_eq( objContent , testHashObject.content );
+}
+
 
 Test(test, hashObject, .init = globalSetup) {
 
-    char* file = createFileSetup(testHashObject.content);
+    char* file = createFileSetup( testHashObject.content );
 
     runGitInit();
 
@@ -48,6 +58,8 @@ Test(test, hashObject, .init = globalSetup) {
     assertStdoutMatchesHash( hashObjectStdout );
     freeStringBuilder(hashObjectStdout);
 
+    assertGitObject();
+    
     // //Do we rehash? nah we make sure thhat in hash/ we have the content
     free((void*)file);
 
