@@ -17,25 +17,36 @@
 #include "../../../run_command/run_command.h"
 #include "../../../shared/string_builder/string_builder.h"
 
+
+static void runGitInit(){
+
+    StringBuilder ignored = emptyStringBuilder();
+    gitInitSetup(&ignored);
+    freeStringBuilder(ignored);
+
+}
+
+static void assertStdoutMatchesHash( StringBuilder hashObjectStdout  ){
+    char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
+    snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
+    cr_assert_str_eq( data(hashObjectStdout), expectedOut, "Recived '%s' but expected '%s'", 
+                        data(hashObjectStdout), expectedOut );
+}
+
+
 Test(test, hashObject, .init = globalSetup) {
 
     char* file = createFileSetup(testHashObject.content);
-    StringBuilder stdoutBuffer = emptyStringBuilder();
-    gitInitSetup(&stdoutBuffer);
+
+    runGitInit();
+
+    StringBuilder hashObjectStdout = emptyStringBuilder();
+
     char* command[] = {"git", "hash-object", "-w", file};
-    int result = runCommand(4, (const char**)command, &stdoutBuffer);
-    freeStringBuilder(stdoutBuffer);
+    int result = runCommand(4, (const char**)command, &hashObjectStdout);
     assertRunCommandSuccessful(result);
-
-    // char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
-    // snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
-
-    // cr_assert_stdout_eq_str(expectedOut,
-    //     "Expected hash-object to output '%s'", testHashObject.expectedHash);
-
-    // cr_get_stdout();
-
-    // testHashObject.expectedHash; // Just to make sure we reference the expected hash and it doesn't get optimized result, since we're not directly asserting on it here.
+    assertStdoutMatchesHash( hashObjectStdout );
+    freeStringBuilder(hashObjectStdout);
 
     // //Do we rehash? nah we make sure thhat in hash/ we have the content
     free((void*)file);
