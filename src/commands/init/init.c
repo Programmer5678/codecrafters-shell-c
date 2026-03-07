@@ -33,7 +33,8 @@ static ErrorCode create_headfile() {
     return ERR_OK;
 }       
 
-ErrorCode gitInit(StringBuilder* stdoutBuffer){
+
+ErrorCode gitInit( StringBuilder* stdoutBuffer){
 
     CHECK( create_dirs() );
     CHECK( create_headfile() );

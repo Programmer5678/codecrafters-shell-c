@@ -8,6 +8,15 @@
 #include "../shared/git_object_path/git_object_path.h"
 #include "../shared/file/file_exists/file_exists.h"
 
+ErrorCode assertArgc( int argc , int val){
+
+    if(argc != val){
+        printf("Expected %i args, found %i\n", argc, val);
+        return ERR_FAIL;
+    }
+    return ERR_OK;
+}
+
 int runCommand(int argc, const char** argv, StringBuilder* stdoutBuffer) {
     // Disable output buffering
     setbuf(stdout, NULL);
@@ -21,13 +30,15 @@ int runCommand(int argc, const char** argv, StringBuilder* stdoutBuffer) {
     const char *command = argv[1];
 
     if (strcmp(command, "init") == 0) {
-        CHECK( gitInit(stdoutBuffer) );        
+        CHECK( assertArgc(argc, 2) );
+        CHECK( gitInit( stdoutBuffer) );        
     } else if(strcmp(command, "hash-object") == 0){
+        CHECK( assertArgc(argc, 4) );
         CHECK( gitHashObject(argv, stdoutBuffer) );
     } else if (strcmp(command, "cat-file") == 0) {
+        CHECK( assertArgc(argc, 4) );
         CHECK( gitCatFile(argv, stdoutBuffer) );
     }
-    
     else {
         fprintf(stderr, "Unknown command %s\n", command);
         return ERR_FAIL;
