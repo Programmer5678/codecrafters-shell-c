@@ -11,6 +11,9 @@ Test(test, gitInit, .init = globalSetup) {
     
     StringBuilder stdoutBuffer = emptyStringBuilder();
     int result = gitInitSetup(&stdoutBuffer);
+
+    cr_assert_stderr_eq_str("");
+
     freeStringBuilder(stdoutBuffer);
     assertRunCommandSuccessful(result);
     assertFreshRepo();

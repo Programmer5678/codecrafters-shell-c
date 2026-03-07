@@ -34,8 +34,6 @@ static ErrorCode create_headfile() {
 }       
 
 ErrorCode gitInit(StringBuilder* stdoutBuffer){
-    // You can use print statements as follows for debugging, they'll be visible when running tests.
-    fprintf(stderr, "Logs from your program will appear here!\n");
 
     CHECK( create_dirs() );
     CHECK( create_headfile() );
