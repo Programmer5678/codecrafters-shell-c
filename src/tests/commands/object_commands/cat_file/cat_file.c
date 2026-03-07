@@ -40,18 +40,21 @@ Test(test, catFile, .init = globalSetup) {
 }
 
 
-// Test(test, catFileError, .init = globalSetup) {
+Test(test, catFileError, .init = globalSetup) {
 
-//     // StringBuilder ignore = emptyStringBuilder();
-//     // gitInitSetup(&ignore);
-//     // freeStringBuilder(ignore);
+    StringBuilder ignore = emptyStringBuilder();
+    gitInitSetup(&ignore);
 
-//     // const char* fakeHash = "a3c2567f9e1d4b8c0f6a2e9d7c3b1f8e4d6a9b2c";
-//     // const char* command[] = {"git", "cat-file", "-p", fakeHash };
+    const char* fakeHash = "a3c2567f9e1d4b8c0f6a2e9d7c3b1f8e4d6a9b2c";
+    const char* command[] = {"git", "cat-file", "-p", fakeHash };
+    int result = runCommand(4, command, &ignore );
 
-//     cr_assert_stderr_eq_str("");
+    cr_assert_neq(result, ERR_OK );
 
-// }
+    freeStringBuilder(ignore);
+
+}
+
 
 
     
