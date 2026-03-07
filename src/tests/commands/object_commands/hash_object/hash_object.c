@@ -26,21 +26,21 @@ static void runGitInit(){
 
 }
 
-static void assertStdoutMatchesHash( StringBuilder hashObjectStdout  ){
+static void assertStdoutMatchesHash( StringBuilder hashObjectStdout , HashObject object ){
     char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
-    snprintf(expectedOut, sizeof(expectedOut), "%s\n", testHashObject.expectedHash);
+    snprintf(expectedOut, sizeof(expectedOut), "%s\n", object.expectedHash);
     cr_assert_str_eq( data(hashObjectStdout), expectedOut, "Recived '%s' but expected '%s'", 
                         data(hashObjectStdout), expectedOut );
 }
 
-static void assertGitObject(){
+static void assertGitObject(  HashObject object ){
 
     char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
-    sprintf( objPath, ".git/objects/%.2s/%.38s", testHashObject.expectedHash, testHashObject.expectedHash+2);
+    sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
 
     char* objContent;
     cr_assert_eq( readContent(objPath, &objContent), ERR_OK);
-    cr_assert_str_eq( objContent , testHashObject.content );
+    cr_assert_str_eq( objContent , object.content );
 }
 
 
@@ -57,16 +57,14 @@ Test(test, hashObject, .init = globalSetup) {
     free((void*)file);
 
     assertRunCommandSuccessful(result);
-    assertStdoutMatchesHash( hashObjectStdout );
+    assertStdoutMatchesHash( hashObjectStdout , testHashObject);
 
     freeStringBuilder(hashObjectStdout);
 
-    assertGitObject();
+    assertGitObject( testHashObject );
     
 
 } 
-
-
 
 static int runHashObject(const char* file) {
     
