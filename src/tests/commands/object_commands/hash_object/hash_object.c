@@ -54,43 +54,49 @@ Test(test, hashObject, .init = globalSetup) {
 
     char* command[] = {"git", "hash-object", "-w", file};
     int result = runCommand(4, (const char**)command, &hashObjectStdout);
+    free((void*)file);
+
     assertRunCommandSuccessful(result);
     assertStdoutMatchesHash( hashObjectStdout );
+
     freeStringBuilder(hashObjectStdout);
 
     assertGitObject();
     
-    // //Do we rehash? nah we make sure thhat in hash/ we have the content
-    free((void*)file);
 
+} 
+
+
+
+static int runHashObject(const char* file) {
+    
+    StringBuilder ignore = emptyStringBuilder();
+    
+    const char* command[] = {"git", "hash-object", "-w", file};
+    int result = runCommand(4, command, &ignore);
+    freeStringBuilder(ignore);
+
+    return result;
 }
 
 Test(test, hashObjectError, .init = globalSetup) {
 
     runGitInit();
 
-    StringBuilder ignore = emptyStringBuilder();
     const char* fakeFile = "abububu.txt";
-    const char* command[] = {"git", "hash-object", "-w", fakeFile};
-    int result = runCommand(4, command, &ignore);
+    int result = runHashObject( fakeFile );
     assertRunCommandFail(result);
 
 }
 
-Test(test, hashObjectTwice, .init = globalSetup) {
-
-    char* file = createFileSetup( testHashObject.content );
+Test(test, hashObjectTwiceError, .init = globalSetup) {
 
     runGitInit();
 
-    StringBuilder ignore = emptyStringBuilder();
-    char* command[] = {"git", "hash-object", "-w", file};
-    runCommand(4, (const char**)command, &ignore);
-
-    int secondRunResult = runCommand(4, (const char**)command, &ignore);
+    char* file = createFileSetup( testHashObject.content );
+    runHashObject((const char*)file);
+    int secondRunResult = runHashObject((const char*)file);
     assertRunCommandFail( secondRunResult );
-
-    freeStringBuilder(ignore);
 
 }
 
