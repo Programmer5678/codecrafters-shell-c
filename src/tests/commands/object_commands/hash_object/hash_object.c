@@ -66,3 +66,16 @@ Test(test, hashObject, .init = globalSetup) {
 }
 
 
+Test(test, hashObjectError, .init = globalSetup) {
+
+    runGitInit();
+
+    StringBuilder ignore = emptyStringBuilder();
+    const char* fakeFile = "abububu.txt";
+    const char* command[] = {"git", "hash-object", "-w", fakeFile};
+    int result = runCommand(4, command, &ignore);
+    assertRunCommandFail(result);
+
+}
+
+

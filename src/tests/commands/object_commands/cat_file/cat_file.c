@@ -49,7 +49,7 @@ Test(test, catFileError, .init = globalSetup) {
     const char* command[] = {"git", "cat-file", "-p", fakeHash };
     int result = runCommand(4, command, &ignore );
 
-    cr_assert_neq(result, ERR_OK );
+    assertRunCommandFail(result);
 
     freeStringBuilder(ignore);
 
