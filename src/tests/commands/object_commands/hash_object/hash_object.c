@@ -65,7 +65,6 @@ Test(test, hashObject, .init = globalSetup) {
 
 }
 
-
 Test(test, hashObjectError, .init = globalSetup) {
 
     runGitInit();
@@ -75,6 +74,23 @@ Test(test, hashObjectError, .init = globalSetup) {
     const char* command[] = {"git", "hash-object", "-w", fakeFile};
     int result = runCommand(4, command, &ignore);
     assertRunCommandFail(result);
+
+}
+
+Test(test, hashObjectTwice, .init = globalSetup) {
+
+    char* file = createFileSetup( testHashObject.content );
+
+    runGitInit();
+
+    StringBuilder ignore = emptyStringBuilder();
+    char* command[] = {"git", "hash-object", "-w", file};
+    runCommand(4, (const char**)command, &ignore);
+
+    int secondRunResult = runCommand(4, (const char**)command, &ignore);
+    assertRunCommandFail( secondRunResult );
+
+    freeStringBuilder(ignore);
 
 }
 

@@ -62,8 +62,9 @@ static ErrorCode createDir(GitObjectPath path, char* contents){
     return ERR_OK;
 }
 
-static void err_already_exists(const char* fullPath) {
+static ErrorCode err_already_exists(const char* fullPath) {
     fprintf(stderr, "Object file %s already exists, skipping creation.\n", fullPath);
+    return ERR_FAIL;
 }
 
 static ErrorCode createFile(const char* fullPath, const char* contents) {
@@ -97,7 +98,7 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
     CHECK( getFullPath(path, &fullPath) );
 
     if ( fileExists(fullPath) ) {
-        err_already_exists(fullPath);
+        CHECK( err_already_exists(fullPath) );
     }
 
     else{ 

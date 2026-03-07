@@ -19,3 +19,4 @@ Test(test, gitInit, .init = globalSetup) {
     assertFreshRepo();
 
 }
+

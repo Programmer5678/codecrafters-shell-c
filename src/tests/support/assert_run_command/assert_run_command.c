@@ -7,7 +7,7 @@ void assertRunCommandSuccessful(int result) {
 }
 
 void assertRunCommandFail(int result) {
-    cr_assert_neq(result, 0, "Expected runCommand to return 0, but got %d", result);
+    cr_assert_neq(result, 0, "Expected runCommand to fail, but got %d", result);
 }
 
 
