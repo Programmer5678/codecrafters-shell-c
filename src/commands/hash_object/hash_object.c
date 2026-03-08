@@ -11,7 +11,31 @@ static void convertToHex(const unsigned char* rawHash, char* hexHash) {
     hexHash[SHA_DIGEST_LENGTH * 2] = '\0'; // Null-terminate the string
 }
 
+static void printArr(const char* list, int len){
+    printf("%s", "List: ");
+    for( int i = 0; i < len; i++ ) {
+        printf(" 0x%x, ", list[i] );
+    }
+}
 
+
+
+void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) {
+
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+
+    *result = malloc(
+        strlen( "blob " ) +
+        UPPER_BOUND_NUM_DIGITS +
+        contentLength
+    );
+
+    int headerLen = sprintf( *result, "blob %i", contentLength );
+    memcpy( *result + strlen(*result) + sizeof("") , content, contentLength );
+
+    *resultLen = headerLen + contentLength + 1;
+
+}
 
 
 static void applyHash(const char* content, int contentLength, char* hash) {
@@ -19,26 +43,26 @@ static void applyHash(const char* content, int contentLength, char* hash) {
 
     unsigned char rawHash[SHA_DIGEST_LENGTH*2];
 
-    const int UPPER_BOUND_NUM_DIGITS = 100;
 
-    char* contentWithHeader = malloc(
-        strlen( "blob " ) +
-        UPPER_BOUND_NUM_DIGITS +
-        contentLength
-        +1000 // DESTROY
-    );
+    char* contentWithHeader;
+    int contentWithHeaderLen;
+    addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
 
-    int lol = sprintf( contentWithHeader, "blob %i", contentLength );
-    printf("%i", lol);
-    exit(1);
+    printf("Start content:");
+    printArr(content, contentLength);
+    
+    printf("End content:");
+    printArr(contentWithHeader, contentWithHeaderLen );
 
-    memcpy( contentWithHeader + strlen(contentWithHeader) + sizeof("") , content, contentLength );
+    exit(-1);
 
     puts("SHITE");
 
     SHA1((unsigned char*)contentWithHeader, 
-    lol + contentLength
+    contentWithHeaderLen
     , rawHash);
+
+    free(contentWithHeader);
 
     puts(rawHash);
 
@@ -50,13 +74,13 @@ static void applyHash(const char* content, int contentLength, char* hash) {
 
 
 void testy() {
-    const char* emptyStr = "";
-    int contentLength = 0;
+    const char content[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 };
+    int contentLength = 6;
     char* hash = "";
     
-    applyHash( emptyStr, contentLength, hash );
+    applyHash( content, contentLength, hash );
 
-    puts(hash);
+    // puts(hash);
 }
 
 

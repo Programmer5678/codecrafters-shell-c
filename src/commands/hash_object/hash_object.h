@@ -14,5 +14,6 @@
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer );
 
 void testy();
+void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) ;
 
 #endif // HASH_OBJECT_H

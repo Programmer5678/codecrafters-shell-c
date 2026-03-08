@@ -17,6 +17,24 @@
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
+#include "../../../../commands/hash_object/hash_object.h"
+
+Test(test, addBlobHead, .init = globalSetup) {
+
+    const char content[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 };
+    const char expectedContentWithHeader[] = { 'b', 'l', 'o', 'b', ' ', '6', '\0',  
+                             0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 }; 
+
+    char* contentWithHeader;
+    int contentWithHeaderLen;
+
+    addBlobHeader( content, sizeof(content), contentWithHeader, contentWithHeaderLen );
+    cr_assert_eq( contentWithHeaderLen, sizeof(expectedContentWithHeader) );
+    cr_assert_arr_eq( contentWithHeader, expectedContentWithHeader, contentWithHeaderLen );
+    free(contentWithHeader);
+    
+} 
+
 
 static void runGitInit(){
 
