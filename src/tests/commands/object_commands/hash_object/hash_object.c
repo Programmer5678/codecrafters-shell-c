@@ -39,8 +39,12 @@ static void assertGitObject(  HashObject object ){
     sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
 
     char* objContent;
-    cr_assert_eq( readContent(objPath, &objContent), ERR_OK);
+    int objContentLength;
+    cr_assert_eq( readContent(objPath, &objContent, &objContentLength), ERR_OK);
+
     cr_assert_str_eq( objContent , object.content );
+    free(objContent);
+    
 }
 
 

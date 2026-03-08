@@ -38,7 +38,8 @@ ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
     }
 
     char* contents; 
-    CHECK( readContent(fullPath, &contents) );
+    int contentsLength;
+    CHECK( readContent(fullPath, &contents, &contentsLength) );
     *stdoutBuffer = append(*stdoutBuffer, contents);
 
     free(contents);

@@ -5,7 +5,7 @@
 
 static const HashObject testHashObject = {
     .content = "Hello!",
-    .expectedHash = "69342c5c39e5ae5f0077aecc32c0f81811fb8193"
+    .expectedHash = "5a20eb165164c1acc867d84e49f0c0b4eeb88cc0"
 };
 
 

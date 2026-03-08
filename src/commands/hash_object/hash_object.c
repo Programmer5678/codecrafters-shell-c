@@ -11,14 +11,50 @@ static void convertToHex(const unsigned char* rawHash, char* hexHash) {
     hexHash[SHA_DIGEST_LENGTH * 2] = '\0'; // Null-terminate the string
 }
 
-static void applyHash(const char* content, char* hash) {
+
+
+
+static void applyHash(const char* content, int contentLength, char* hash) {
     
 
     unsigned char rawHash[SHA_DIGEST_LENGTH*2];
-    SHA1((unsigned char*)content, strlen(content), rawHash);
+
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+
+    char* contentWithHeader = malloc(
+        strlen( "blob " ) +
+        UPPER_BOUND_NUM_DIGITS +
+        contentLength
+        +1000 // DESTROY
+    );
+
+    int lol = sprintf( contentWithHeader, "blob %i", contentLength );
+    memcpy( contentWithHeader + strlen(contentWithHeader) + sizeof("") , content, contentLength );
+
+    puts("SHITE");
+
+    SHA1((unsigned char*)contentWithHeader, 
+    lol + contentLength
+    , rawHash);
+
+    puts(rawHash);
 
     convertToHex(rawHash, hash);
+
+    puts("SHITE3");
+
 }
+
+
+// void testy() {
+//     const char* emptyStr = "";
+//     int contentLength = 0;
+//     char* hash = "";
+    
+//     applyHash( emptyStr, contentLength, hash );
+
+//     puts(hash);
+// }
 
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {
@@ -86,10 +122,15 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
     const char* fileArg = argv[3];
 
     char* contents; 
-    CHECK( readContent(fileArg, &contents) );
+    int contentsLength;
+    CHECK( readContent(fileArg, &contents, &contentsLength) );
 
     char hash[SHA_DIGEST_LENGTH * 2 + 1];
-    applyHash(contents, hash);
+    applyHash(contents, contentsLength, hash);
+
+    puts(hash);
+
+
     GitObjectPath path = makeGitObjectPath(hash);
 
     CHECK( createDir(path, contents) );

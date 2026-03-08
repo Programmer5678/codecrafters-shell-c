@@ -13,4 +13,6 @@
 
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer );
 
+void testy();
+
 #endif // HASH_OBJECT_H

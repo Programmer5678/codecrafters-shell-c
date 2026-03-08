@@ -28,8 +28,10 @@ Test(test, catFile, .init = globalSetup) {
     
     assertRunCommandSuccessful(result);
 
+
     char* contents; 
-    cr_assert_eq( readContent(objectFilePath, &contents), ERR_OK, "Failed read from git object.");
+    int contentsLength;
+    cr_assert_eq( readContent(objectFilePath, &contents, &contentsLength), ERR_OK, "Failed read from git object.");
     free(objectFilePath);
     
     cr_assert_str_eq( contents, data(catFileStdout) );

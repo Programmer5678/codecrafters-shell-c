@@ -28,22 +28,23 @@ static ErrorCode openFile(const char* filePath, const char* mode, FILE** result)
 }
 
 
-ErrorCode readContent(const char* filePath, char** result) {
+ErrorCode readContent(const char* filePath, char** result, int* resultLength) {
 
     FILE* file;
     if (openFile(filePath, "rb", &file) != ERR_OK) {
         return ERR_FAIL;
     }
     
-    int fileSize = getFileSize(file);
-
-    if (allocateBuffer(fileSize, result) != ERR_OK) {
+    *resultLength = getFileSize(file);
+ 
+    if (allocateBuffer(*resultLength , result) != ERR_OK) {
         fclose(file);
         return ERR_FAIL;
     }
 
-    fread(*result, 1, fileSize, file);
+    fread(*result, 1, *resultLength, file);
     fclose(file);
         
     return ERR_OK;
 }
+
