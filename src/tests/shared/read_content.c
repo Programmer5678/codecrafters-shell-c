@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../shared/read_content/read_content.h"
-#include "../commands/object_commands/hash_object/create_file_setup/create_file_setup.h"
+#include "../support/setup/create_file_setup/create_file_setup.h"
 #include "../support/setup/global_setup/global_setup.h"
 
 Test(test, readContent, .init = globalSetup) {

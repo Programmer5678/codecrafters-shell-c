@@ -29,6 +29,9 @@ static void applyHash(const char* content, int contentLength, char* hash) {
     );
 
     int lol = sprintf( contentWithHeader, "blob %i", contentLength );
+    printf("%i", lol);
+    exit(1);
+
     memcpy( contentWithHeader + strlen(contentWithHeader) + sizeof("") , content, contentLength );
 
     puts("SHITE");
@@ -46,15 +49,15 @@ static void applyHash(const char* content, int contentLength, char* hash) {
 }
 
 
-// void testy() {
-//     const char* emptyStr = "";
-//     int contentLength = 0;
-//     char* hash = "";
+void testy() {
+    const char* emptyStr = "";
+    int contentLength = 0;
+    char* hash = "";
     
-//     applyHash( emptyStr, contentLength, hash );
+    applyHash( emptyStr, contentLength, hash );
 
-//     puts(hash);
-// }
+    puts(hash);
+}
 
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {
