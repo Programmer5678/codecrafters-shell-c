@@ -1,5 +1,5 @@
-#ifndef HASH_OBJECT_H
-#define HASH_OBJECT_H
+#ifndef COMMAND_HASH_OBJECT_H
+#define COMMAND_HASH_OBJECT_H
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -3,7 +3,7 @@
 #include "../../../support/setup/global_setup/global_setup.h"
 #include "../../init/init_setup/init_setup.h"
 #include "create_object_setup/create_object_setup.h"
-#include "../../../support/setup/hash_object/test_hash_object.h"
+#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
 #include "../../../support/assert_run_command/assert_run_command.h"
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"

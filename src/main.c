@@ -11,7 +11,7 @@
 // }
 
 
-#include "commands/hash_object/hash_object.h"
-int main(){
-    testy();
-}
+// #include "commands/hash_object/hash_object.h"
+// int main(){
+//     testy();
+// }

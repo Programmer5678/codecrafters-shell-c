@@ -6,7 +6,7 @@
 #include "../../../run_command/run_command.h"           // for runCommand()  // need to include this
 #include "../init/init_setup/init_setup.h"        // for gitInitSetup() // need to include this
 #include "../../support/setup/create_file_setup/create_file_setup.h"     // for createFileSetup() // need to include this
-#include "../../support/setup/hash_object/test_hash_object.h"     // for testHashObject // need to include this or define struct
+#include "../../support/setup/hash_test_case/test_hash_test_case.h"     // for testHashObject // need to include this or define struct
 #include "../../support/setup/global_setup/global_setup.h"
 
 static void runGitInit() {

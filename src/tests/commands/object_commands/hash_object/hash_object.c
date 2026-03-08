@@ -11,12 +11,13 @@
 
 #include "../../../support/setup/create_file_setup/create_file_setup.h"
 #include "../../../support/setup/global_setup/global_setup.h"
-#include "../../../support/setup/hash_object/test_hash_object.h"
 #include "../../init/init_setup/init_setup.h"
 #include "../../../support/assert_run_command/assert_run_command.h"
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
+#include "../../../support/setup/hash_test_case/hash_test_case.h"
+#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
 #include "../../../../commands/hash_object/hash_object.h"
 
 Test(test, addBlobHead, .init = globalSetup) {
@@ -28,7 +29,7 @@ Test(test, addBlobHead, .init = globalSetup) {
     char* contentWithHeader;
     int contentWithHeaderLen;
 
-    addBlobHeader( content, sizeof(content), contentWithHeader, contentWithHeaderLen );
+    addBlobHeader( content, sizeof(content), &contentWithHeader, &contentWithHeaderLen );
     cr_assert_eq( contentWithHeaderLen, sizeof(expectedContentWithHeader) );
     cr_assert_arr_eq( contentWithHeader, expectedContentWithHeader, contentWithHeaderLen );
     free(contentWithHeader);
@@ -44,14 +45,14 @@ static void runGitInit(){
 
 }
 
-static void assertStdoutMatchesHash( StringBuilder hashObjectStdout , HashObject object ){
+static void assertStdoutMatchesHash( StringBuilder hashObjectStdout , HashTestCase object ){
     char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
     snprintf(expectedOut, sizeof(expectedOut), "%s\n", object.expectedHash);
     cr_assert_str_eq( data(hashObjectStdout), expectedOut, "Recived '%s' but expected '%s'", 
                         data(hashObjectStdout), expectedOut );
 }
 
-static void assertGitObject(  HashObject object ){
+static void assertGitObject(  HashTestCase object ){
 
     char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
     sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
