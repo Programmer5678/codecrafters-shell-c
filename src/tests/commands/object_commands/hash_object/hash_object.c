@@ -50,7 +50,7 @@ static void assertGitObject(  HashObject object ){
 
 Test(test, hashObject, .init = globalSetup) {
 
-    char* file = createFileSetup( testHashObject.content );
+    char* file = createFileSetup( testHashObject.content, strlen(testHashObject.content) );
 
     runGitInit();
 
@@ -95,7 +95,7 @@ Test(test, hashObjectTwiceError, .init = globalSetup) {
 
     runGitInit();
 
-    char* file = createFileSetup( testHashObject.content );
+    char* file = createFileSetup( testHashObject.content, strlen(testHashObject.content) );
     runHashObject((const char*)file);
     int secondRunResult = runHashObject((const char*)file);
     assertRunCommandFail( secondRunResult );

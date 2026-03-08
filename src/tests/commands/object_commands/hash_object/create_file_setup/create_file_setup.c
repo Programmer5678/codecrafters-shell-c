@@ -6,7 +6,7 @@
 
 #include "create_file_setup.h"
 
-char* createFileSetup(const char* content) {
+char* createFileSetup(const char* content, int contentLength) {
     char filePath[] = "/tmp/testfileXXXXXX";
     int fd = mkstemp(filePath);
     if (fd == -1) {
@@ -14,7 +14,7 @@ char* createFileSetup(const char* content) {
         exit(1);
     }
 
-    write(fd, content, strlen(content));
+    write(fd, content, contentLength);
     close(fd);
 
     return strdup(filePath);

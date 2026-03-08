@@ -7,9 +7,12 @@
 
 Test(test, readContent, .init = globalSetup) {
 
-    char content[] = "example";
-    const size_t contentLength = strlen(content);
-    char* newFile = createFileSetup(content);
+    char content[] = {
+        0x13, 0x7A, 0x00, 0xFF, 0x42, 0x9C, 
+        0x10, 0xE1, 0x6D, 0x02, 0xB7, 0x5A
+    };
+    const size_t contentLength = sizeof(content);
+    char* newFile = createFileSetup(content, contentLength );
 
     char* newFileContent;
     int newFileContentLength;
