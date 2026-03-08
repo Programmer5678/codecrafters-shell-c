@@ -3,7 +3,7 @@
 #include "../../shared/file/file_exists/file_exists.h"
 #include "../../shared/string_builder/string_builder.h"
 
-static void convertToHex(const unsigned char* rawHash, char* hexHash) {
+void convertToHex(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {
         unsigned char* cur = hexHash + (i * 2);
         sprintf(cur, "%02x", rawHash[i]);
@@ -17,7 +17,6 @@ static void printArr(const char* list, int len){
         printf(" 0x%x, ", list[i] );
     }
 }
-
 
 
 void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) {
@@ -37,26 +36,22 @@ void addBlobHeader(const char* content, int contentLength, char** result, int* r
 
 }
 
+void sha1Hash(char* toHash, int length, char* result){
+    SHA1((unsigned char*)toHash, 
+    length
+    , result);
+}
+
+
 
 static void applyHash(const char* content, int contentLength, char* hash) {
     
 
-    unsigned char rawHash[SHA_DIGEST_LENGTH*2];
-
+    unsigned char rawHash[SHA_DIGEST_LENGTH];
 
     char* contentWithHeader;
     int contentWithHeaderLen;
     addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
-
-    printf("Start content:");
-    printArr(content, contentLength);
-    
-    printf("End content:");
-    printArr(contentWithHeader, contentWithHeaderLen );
-
-    exit(-1);
-
-    puts("SHITE");
 
     SHA1((unsigned char*)contentWithHeader, 
     contentWithHeaderLen
@@ -64,11 +59,7 @@ static void applyHash(const char* content, int contentLength, char* hash) {
 
     free(contentWithHeader);
 
-    puts(rawHash);
-
     convertToHex(rawHash, hash);
-
-    puts("SHITE3");
 
 }
 
@@ -80,7 +71,7 @@ void testy() {
     
     applyHash( content, contentLength, hash );
 
-    // puts(hash);
+    puts(hash);
 }
 
 
@@ -154,9 +145,6 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
     char hash[SHA_DIGEST_LENGTH * 2 + 1];
     applyHash(contents, contentsLength, hash);
-
-    puts(hash);
-
 
     GitObjectPath path = makeGitObjectPath(hash);
 
