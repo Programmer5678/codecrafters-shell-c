@@ -15,8 +15,8 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer );
 
 void testy();
 void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) ;
-void convertToHex(const unsigned char* rawHash, char* hexHash);
+void convertToHexStr(const unsigned char* rawHash, char* hexHash);
 void sha1Hash(char* toHash, int length, char* result);
-
+void applyHash(const char* content, int contentLength, char* hash);
 
 #endif // HASH_OBJECT_H

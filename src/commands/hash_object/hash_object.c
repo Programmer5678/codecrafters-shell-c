@@ -3,7 +3,7 @@
 #include "../../shared/file/file_exists/file_exists.h"
 #include "../../shared/string_builder/string_builder.h"
 
-void convertToHex(const unsigned char* rawHash, char* hexHash) {
+void convertToHexStr(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {
         unsigned char* cur = hexHash + (i * 2);
         sprintf(cur, "%02x", rawHash[i]);
@@ -11,12 +11,7 @@ void convertToHex(const unsigned char* rawHash, char* hexHash) {
     hexHash[SHA_DIGEST_LENGTH * 2] = '\0'; // Null-terminate the string
 }
 
-static void printArr(const char* list, int len){
-    printf("%s", "List: ");
-    for( int i = 0; i < len; i++ ) {
-        printf(" 0x%x, ", list[i] );
-    }
-}
+
 
 
 void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) {
@@ -42,24 +37,19 @@ void sha1Hash(char* toHash, int length, char* result){
     , result);
 }
 
-
-
-static void applyHash(const char* content, int contentLength, char* hash) {
+void applyHash(const char* content, int contentLength, char* hash) {
     
-
     unsigned char rawHash[SHA_DIGEST_LENGTH];
 
     char* contentWithHeader;
     int contentWithHeaderLen;
     addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
 
-    SHA1((unsigned char*)contentWithHeader, 
-    contentWithHeaderLen
-    , rawHash);
+    sha1Hash( contentWithHeader, contentWithHeaderLen, rawHash );
 
     free(contentWithHeader);
 
-    convertToHex(rawHash, hash);
+    convertToHexStr(rawHash, hash);
 
 }
 
