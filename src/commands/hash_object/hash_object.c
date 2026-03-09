@@ -2,68 +2,7 @@
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/file/file_exists/file_exists.h"
 #include "../../shared/string_builder/string_builder.h"
-
-void convertToHexStr(const unsigned char* rawHash, char* hexHash) {
-    for (int i = 0; i < SHA_DIGEST_LENGTH; i++) {
-        unsigned char* cur = hexHash + (i * 2);
-        sprintf(cur, "%02x", rawHash[i]);
-    }
-    hexHash[SHA_DIGEST_LENGTH * 2] = '\0'; // Null-terminate the string
-}
-
-
-
-
-void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen) {
-
-    const int UPPER_BOUND_NUM_DIGITS = 100;
-
-    *result = malloc(
-        strlen( "blob " ) +
-        UPPER_BOUND_NUM_DIGITS +
-        contentLength
-    );
-
-    int headerLen = sprintf( *result, "blob %i", contentLength );
-    memcpy( *result + strlen(*result) + sizeof("") , content, contentLength );
-
-    *resultLen = headerLen + contentLength + 1;
-
-}
-
-void sha1Hash(char* toHash, int length, char* result){
-    SHA1((unsigned char*)toHash, 
-    length
-    , result);
-}
-
-void applyHash(const char* content, int contentLength, char* hash) {
-    
-    unsigned char rawHash[SHA_DIGEST_LENGTH];
-
-    char* contentWithHeader;
-    int contentWithHeaderLen;
-    addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
-
-    sha1Hash( contentWithHeader, contentWithHeaderLen, rawHash );
-
-    free(contentWithHeader);
-
-    convertToHexStr(rawHash, hash);
-
-}
-
-
-void testy() {
-    const char content[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 };
-    int contentLength = 6;
-    char* hash = "";
-    
-    applyHash( content, contentLength, hash );
-
-    puts(hash);
-}
-
+#include "compute_blob_hash/compute_blob_hash.h"
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {
 
@@ -133,8 +72,8 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
     int contentsLength;
     CHECK( readContent(fileArg, &contents, &contentsLength) );
 
-    char hash[SHA_DIGEST_LENGTH * 2 + 1];
-    applyHash(contents, contentsLength, hash);
+    char hash[20 * 2 + 1];
+    computeBlobHash(contents, contentsLength, hash);
 
     GitObjectPath path = makeGitObjectPath(hash);
 
