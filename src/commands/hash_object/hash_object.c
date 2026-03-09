@@ -62,6 +62,13 @@ static ErrorCode createFile(const char* fullPath, const char* contents) {
     return ERR_OK;
 }   
 
+
+
+static void outputHash( StringBuilder* stdoutBuffer, char* hash ){
+    *stdoutBuffer = append(*stdoutBuffer, hash);
+    *stdoutBuffer = append(*stdoutBuffer, "\n");
+}
+
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
     CHECK( assertWriteFlag(argv) );
@@ -88,9 +95,7 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
     else{ 
         CHECK( createFile(fullPath, contents) );
-
-        *stdoutBuffer = append(*stdoutBuffer, hash);
-        *stdoutBuffer = append(*stdoutBuffer, "\n");
+        outputHash(stdoutBuffer, hash);
     }   
 
     free(contents);
