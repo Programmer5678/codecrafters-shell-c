@@ -1,3 +1,6 @@
+#include <zlib.h>
+#include <assert.h>
+
 #include "hash_object.h"
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/file/file_exists/file_exists.h"
@@ -29,13 +32,12 @@ static ErrorCode assertWriteFlag(const char** argv) {
     return ERR_OK;
 }
 
-static ErrorCode createDir(GitObjectPath path, char* contents){
+static ErrorCode createDir(GitObjectPath path){
     char* fullDir; 
     CHECK( getFullDir(path, &fullDir) );
 
     if (mkdir(fullDir, 0755) == -1 && errno != EEXIST) {
         fprintf(stderr, "Failed to create directory %s: %s\n", fullDir, strerror(errno));
-        free(contents);
         free(fullDir);
         return ERR_FAIL;
     }
@@ -50,14 +52,16 @@ static ErrorCode err_already_exists(const char* fullPath) {
     return ERR_FAIL;
 }
 
-static ErrorCode createFile(const char* fullPath, const char* contents) {
-    FILE* objectFile = fopen(fullPath, "w");
+static ErrorCode writeFile(const char* fullPath, char* contents, unsigned long contentsLength) {
+    FILE* objectFile = fopen(fullPath, "wb");
     
     if (objectFile == NULL) {
         fprintf(stderr, "Failed to create object file %s: %s\n", fullPath, strerror(errno));
+        free( (void*)contents );
         return ERR_FAIL;
     }
-    fprintf(objectFile, "%s", contents);
+    fwrite(contents, sizeof(char), contentsLength, objectFile);
+
     fclose(objectFile);
     return ERR_OK;
 }   
@@ -68,6 +72,186 @@ static void outputHash( StringBuilder* stdoutBuffer, char* hash ){
     *stdoutBuffer = append(*stdoutBuffer, hash);
     *stdoutBuffer = append(*stdoutBuffer, "\n");
 }
+
+
+
+
+
+
+
+
+
+
+
+void print_compress_error(int ret) {
+    switch (ret) {
+        case Z_MEM_ERROR:
+            fprintf(stderr, "compress error: not enough memory\n");
+            break;
+        case Z_BUF_ERROR:
+            fprintf(stderr, "compress error: output buffer too small\n");
+            break;
+        default:
+            fprintf(stderr, "compress error: unknown error code %d\n", ret);
+    }
+}
+
+void print_uncompress_error(int ret) {
+    switch (ret) {
+        case Z_MEM_ERROR:
+            fprintf(stderr, "uncompress error: not enough memory\n");
+            break;
+        case Z_BUF_ERROR:
+            fprintf(stderr, "uncompress error: output buffer too small\n");
+            break;
+        case Z_DATA_ERROR:
+            fprintf(stderr, "uncompress error: corrupted or incomplete compressed data\n");
+            break;
+        default:
+            fprintf(stderr, "uncompress error: unknown error code %d\n", ret);
+    }
+}
+
+ErrorCode compressed(char* contents, int contentsLength, char** result, unsigned long* resultLength){
+
+    const unsigned long compressedBound = compressBound( contentsLength );
+    *resultLength = compressedBound;
+    // compress func requries you to pass compressBound as starting val
+    
+    *result = malloc( compressedBound );
+
+    int rc = compress(
+        (unsigned char*) *result,
+        resultLength,
+        (unsigned char*) contents,
+        contentsLength
+    );
+
+    if( rc != 0 ) {
+        print_compress_error( rc );
+        return ERR_FAIL;
+    }
+    
+    return ERR_OK;
+
+}
+
+
+ErrorCode decompress(char* compressed, unsigned long compressedLength, unsigned long decompressedLength, char** result ){
+
+    *result = malloc( decompressedLength );
+    
+    unsigned long resultLength = decompressedLength;
+
+    // We pass the expected length/boundary to uncompress
+    // ( or pointer ). The uncompress fills it with real length
+    int rc = uncompress( *result, &resultLength, compressed, compressedLength );
+    if( rc != 0 ) {
+        print_compress_error( rc );
+        return ERR_FAIL;
+    }
+
+    assert( resultLength == decompressedLength  );
+    
+    return ERR_OK;
+
+}
+
+ErrorCode extractBlobHeader(char* compressed, unsigned long compressedLength, char** result, unsigned long* resultLength ){
+
+
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+    const int maxHeaderLength = strlen( "blob " ) + UPPER_BOUND_NUM_DIGITS;
+
+    *result = malloc( maxHeaderLength );
+
+    z_stream strm = {0};
+    inflateInit(&strm);
+    if (inflateInit(&strm) != Z_OK) {
+        fprintf(stderr, "inflateInit failed\n");
+        return ERR_FAIL;
+    }
+
+    strm.next_in = compressed;
+    strm.avail_in = compressedLength;
+
+    strm.next_out = *result;
+    strm.avail_out = maxHeaderLength;
+
+    int rc = inflate(&strm, Z_NO_FLUSH);
+    if( rc != Z_OK && rc != Z_STREAM_END ) { //Z_OK = read till buffer full, Z_STREAM_END = read everything
+        print_compress_error( rc );
+    }
+
+    unsigned char* headerEnd = memchr( *result, 0x00, maxHeaderLength );
+    if (headerEnd == NULL) {
+        fprintf(stderr, "Couldnt find short header ending in null byte");
+        return ERR_FAIL;
+    }
+    *resultLength = headerEnd - (unsigned char*)*result; 
+
+    if( memcmp(*result, "blob", 4) != 0 ){
+        fprintf(stderr, "Couldnt find short header starting with 'blob'");
+        return ERR_FAIL;
+    }
+
+    inflateEnd(&strm);
+
+    return ERR_OK;
+}
+
+
+void testy() {
+    char contents[100] = {
+    'b','l','o','b',' ','9','2','\0',
+    0x5a,0x21,0x7c,0x03,0xa9,0x4e,0x11,0x6b,0x92,0x3f,
+    0x8d,0x44,0xf1,0x0a,0x77,0x5c,0xb2,0x9e,0x61,0x14,
+    0xcd,0x73,0x2a,0x88,0x0f,0x5d,0x31,0xa4,0x6e,0xd2,
+    0x19,0x47,0x83,0xbc,0x2f,0x55,0xe1,0x6c,0x90,0x3a,
+    0x7e,0x12,0xb7,0x4b,0x29,0x68,0xfa,0x05,0x9c,0x3d,
+    0x74,0xa1,0x2e,0x6f,0x81,0xc3,0x18,0x5b,0xde,0x42,
+    0x97,0x24,0x6a,0xb9,0x0c,0x5e,0x31,0x8f,0xd4,0x26,
+    0x70,0xab,0x1d,0x63,0x94,0xce,0x48,0x2b,0x75,0xf0,
+    0x16,0x59,0x82,0x3c,0xad,0x67,0x0e,0x41,0x9b,0x2d,
+    0x73, 0x11
+    };
+
+    int contentsLength = sizeof(contents);
+
+
+    char* compressedContent;
+    unsigned long compressedContentLength;
+
+    assert( compressed( contents, contentsLength,  &compressedContent, &compressedContentLength ) == ERR_OK );
+
+    char* header;
+    unsigned long headerLength;
+    assert( extractBlobHeader( compressedContent, compressedContentLength, &header, &headerLength ) == ERR_OK );
+
+    assert( memcmp( header, "blob 92", headerLength ) == 0);
+    puts(header);
+}
+
+
+
+
+void testy2(){
+
+    char contents[] = { 'a', 'b', 0x12, 0x00, 0x91, 0x10, 'c' };
+    int contentsLength = sizeof(contents);
+
+    char* compressedContent;
+    unsigned long compressedContentLength;
+
+    assert( compressed( contents, contentsLength,  &compressedContent, &compressedContentLength ) == ERR_OK );
+
+    char* decompressedContent;
+    assert( decompress( compressedContent, compressedContentLength, contentsLength, &decompressedContent) == ERR_OK );
+
+    assert( memcmp(contents, decompressedContent, contentsLength)  ==  0  );
+}
+
+
 
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
@@ -84,7 +268,7 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
 
     GitObjectPath path = makeGitObjectPath(hash);
 
-    CHECK( createDir(path, contents) );
+    CHECK( createDir(path) );
     
     char* fullPath;
     CHECK( getFullPath(path, &fullPath) );
@@ -94,7 +278,14 @@ ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer){
     }
 
     else{ 
-        CHECK( createFile(fullPath, contents) );
+
+        char* compressedContent;
+        unsigned long compressedContentLength;
+        compressed(contents, contentsLength, &compressedContent, &compressedContentLength );
+
+        CHECK( writeFile( fullPath, compressedContent, compressedContentLength ) );   
+
+        free(compressedContent);     
         outputHash(stdoutBuffer, hash);
     }   
 

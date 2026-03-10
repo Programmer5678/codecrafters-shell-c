@@ -12,7 +12,7 @@ Test(test, readContent, .init = globalSetup) {
         0x10, 0xE1, 0x6D, 0x02, 0xB7, 0x5A
     };
     const size_t contentLength = sizeof(content);
-    char* newFile = createFileSetup(content, contentLength );
+    char* newFile = writeFileSetup(content, contentLength );
 
     char* newFileContent;
     int newFileContentLength;
