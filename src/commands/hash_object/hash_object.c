@@ -1,5 +1,6 @@
 #include <zlib.h>
 #include <assert.h>
+#include <stdbool.h>
 
 #include "hash_object.h"
 #include "../../shared/read_content/read_content.h"
@@ -136,7 +137,6 @@ ErrorCode compressed(char* contents, int contentsLength, char** result, unsigned
 
 }
 
-
 ErrorCode decompress(char* compressed, unsigned long compressedLength, unsigned long decompressedLength, char** result ){
 
     *result = malloc( decompressedLength );
@@ -157,45 +157,110 @@ ErrorCode decompress(char* compressed, unsigned long compressedLength, unsigned 
 
 }
 
-ErrorCode extractBlobHeader(char* compressed, unsigned long compressedLength, char** result, unsigned long* resultLength ){
 
 
-    const int UPPER_BOUND_NUM_DIGITS = 100;
-    const int maxHeaderLength = strlen( "blob " ) + UPPER_BOUND_NUM_DIGITS;
 
-    *result = malloc( maxHeaderLength );
+
+
+
+
+static ErrorCode err_not_start_blob() {
+    fprintf(stderr, "Couldnt find short header starting with 'blob'\n");
+    return ERR_FAIL;
+}
+
+static ErrorCode err_no_header_end() {
+    fprintf(stderr, "Couldnt find short header ending in null byte\n");
+    return ERR_FAIL;
+}
+
+static bool startsWithBlob(const char *buf) {
+    return memcmp(buf, "blob", 4) == 0;
+}
+
+static ErrorCode calculateHeaderLength(
+    char *buffer,
+    unsigned long maxHeaderLength,
+    unsigned long *resultLength
+) {
+
+    unsigned char *headerEnd = memchr(buffer, 0x00, maxHeaderLength);
+
+    if (headerEnd == NULL) {
+        return err_no_header_end();
+    }
+
+    *resultLength = headerEnd - (unsigned char *)buffer;
+    return ERR_OK;
+}
+
+
+static ErrorCode inflateStreamBlobHeader(
+    char *compressed,
+    unsigned long compressedLength,
+    char *outBuffer,
+    unsigned long outBufferSize
+) {
 
     z_stream strm = {0};
-    inflateInit(&strm);
+
     if (inflateInit(&strm) != Z_OK) {
         fprintf(stderr, "inflateInit failed\n");
         return ERR_FAIL;
     }
 
-    strm.next_in = compressed;
+    strm.next_in = (Bytef *)compressed;
     strm.avail_in = compressedLength;
 
-    strm.next_out = *result;
-    strm.avail_out = maxHeaderLength;
+    strm.next_out = (Bytef *)outBuffer;
+    strm.avail_out = outBufferSize;
 
     int rc = inflate(&strm, Z_NO_FLUSH);
-    if( rc != Z_OK && rc != Z_STREAM_END ) { //Z_OK = read till buffer full, Z_STREAM_END = read everything
-        print_compress_error( rc );
-    }
-
-    unsigned char* headerEnd = memchr( *result, 0x00, maxHeaderLength );
-    if (headerEnd == NULL) {
-        fprintf(stderr, "Couldnt find short header ending in null byte");
-        return ERR_FAIL;
-    }
-    *resultLength = headerEnd - (unsigned char*)*result; 
-
-    if( memcmp(*result, "blob", 4) != 0 ){
-        fprintf(stderr, "Couldnt find short header starting with 'blob'");
-        return ERR_FAIL;
-    }
 
     inflateEnd(&strm);
+
+    if (rc != Z_OK && rc != Z_STREAM_END) {
+        print_compress_error(rc);
+        return ERR_FAIL;
+    }
+
+    return ERR_OK;
+}
+
+
+ErrorCode extractBlobHeader(
+    char *compressed,
+    unsigned long compressedLength,
+    char **result,
+    unsigned long *resultLength
+) {
+
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+    const int maxHeaderLength = strlen("blob ") + UPPER_BOUND_NUM_DIGITS;
+
+    *result = malloc(maxHeaderLength);
+
+    if (*result == NULL) {
+        fprintf(stderr, "malloc failed\n");
+        return ERR_FAIL;
+    }
+
+    CHECK (inflateStreamBlobHeader(
+            compressed,
+            compressedLength,
+            *result,
+            maxHeaderLength
+        ) != ERR_OK) ;
+
+    if (!startsWithBlob(*result)) {
+        return err_not_start_blob();
+    }
+
+    CHECK(calculateHeaderLength(
+            *result,
+            maxHeaderLength,
+            resultLength
+        ) );
 
     return ERR_OK;
 }
@@ -229,27 +294,17 @@ void testy() {
     assert( extractBlobHeader( compressedContent, compressedContentLength, &header, &headerLength ) == ERR_OK );
 
     assert( memcmp( header, "blob 92", headerLength ) == 0);
-    puts(header);
-}
+    
 
 
-
-
-void testy2(){
-
-    char contents[] = { 'a', 'b', 0x12, 0x00, 0x91, 0x10, 'c' };
-    int contentsLength = sizeof(contents);
-
-    char* compressedContent;
-    unsigned long compressedContentLength;
-
-    assert( compressed( contents, contentsLength,  &compressedContent, &compressedContentLength ) == ERR_OK );
-
+    
     char* decompressedContent;
     assert( decompress( compressedContent, compressedContentLength, contentsLength, &decompressedContent) == ERR_OK );
 
     assert( memcmp(contents, decompressedContent, contentsLength)  ==  0  );
+
 }
+
 
 
 
