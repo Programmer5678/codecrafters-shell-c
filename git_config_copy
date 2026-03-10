@@ -1,0 +1,13 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	url = https://git.codecrafters.io/47178c6d4ee10ef0
+	fetch = +refs/heads/*:refs/remotes/origin/*
+	url = https://github.com/Programmer5678/codecrafters-shell-c.git
+[branch "master"]
+	remote = origin
+	merge = refs/heads/master
+	vscode-merge-base = origin/master
