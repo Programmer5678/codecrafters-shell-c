@@ -72,7 +72,7 @@ typedef struct
     char* name;
 } gitTreeEntry;
 
-void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
+void printTreeEntry2(gitTreeEntry d, StringBuilder* stdoutBuffer)
 {
     size_t sLength = snprintf(NULL, 0, "Mode: %i, Type: %s, Hash: %s, Name: %s\n", d.mode, asStr(d.type), d.hash,
                               d.name) + 1;
@@ -81,8 +81,33 @@ void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
     *stdoutBuffer = append(*stdoutBuffer, s);
 }
 
+void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
+{
+    size_t len = snprintf(
+        NULL, 0,
+        "%06d %s %s\t%s\n",
+        d.mode,
+        asStr(d.type),
+        d.hash,
+        d.name
+    ) + 1;
 
-static size_t size( DIR* dir)
+    char* s = malloc(len);
+
+    snprintf(
+        s, len,
+        "%06d %s %s\t%s\n",
+        d.mode,
+        asStr(d.type),
+        d.hash,
+        d.name
+    );
+
+    *stdoutBuffer = append(*stdoutBuffer, s);
+}
+
+
+static size_t size(DIR* dir)
 {
     size_t result = 0;
 
@@ -95,7 +120,6 @@ static size_t size( DIR* dir)
     rewinddir(dir);
 
     return result;
-
 }
 
 void freeGitTreeEntry(gitTreeEntry d)
@@ -105,28 +129,15 @@ void freeGitTreeEntry(gitTreeEntry d)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-typedef struct {
+typedef struct
+{
     gitTreeEntry* list;
     size_t length;
 } Stack;
 
 Stack newStack(size_t size)
 {
-    return (Stack){ malloc(size * sizeof(gitTreeEntry) ), 0 };
+    return (Stack){malloc(size * sizeof(gitTreeEntry)), 0};
 }
 
 void push(Stack* s, gitTreeEntry entry)
@@ -153,10 +164,9 @@ void freeStack(Stack s)
 
 ErrorCode createBlobs(DIR* dir, Stack* result)
 {
-
     *result = newStack(
-       size(dir) * sizeof(gitTreeEntry)
-       );
+        size(dir) * sizeof(gitTreeEntry)
+    );
 
     struct dirent* entry;
     while ((entry = readdir(dir)) != NULL) // next entry
@@ -187,24 +197,29 @@ ErrorCode createBlobs(DIR* dir, Stack* result)
     return ERR_OK;
 }
 
+void printEntries(Stack treeEntries, StringBuilder* stdoutBuffer)
+{
+    for (size_t i = 0; i < length(treeEntries); i++)
+    {
+        gitTreeEntry d = nth(treeEntries, i);
+        printTreeEntry(d, stdoutBuffer);
+        freeGitTreeEntry(d);
+    }
+}
+
 //ls
 // loop and create blob for each file
 // content = ...
-// hash content and write object ...
+// hash content and write object...
 ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
 {
     DIR* dir = opendir(".");
     if (!dir) return ERR_FAIL;
 
     Stack treeEntries;
-    CHECK( createBlobs(dir, &treeEntries) );
+    CHECK(createBlobs(dir, &treeEntries));
 
-    for (size_t i = 0; i < length(treeEntries); i++)
-    {
-        gitTreeEntry d = nth(treeEntries,i);
-        printTreeEntry(d, stdoutBuffer);
-        freeGitTreeEntry(d);
-    }
+    printEntries(treeEntries, stdoutBuffer);
 
     freeStack(treeEntries);
 
