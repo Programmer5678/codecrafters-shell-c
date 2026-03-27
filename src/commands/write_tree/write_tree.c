@@ -57,6 +57,41 @@ static char* asStr(gitObjectType type)
     }
 }
 
+
+
+bool isSkipableEntry(struct dirent* entry)
+{
+    return strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0
+            || strcmp(entry->d_name, ".git") == 0;
+}
+
+
+
+
+
+
+typedef struct
+{
+    gitMode mode;
+    gitObjectType type;
+    char* hash;
+    char* name;
+} dirEntry;
+
+void printDirEntry(dirEntry d)
+{
+    printf("Mode: %i, Type: %s, Hash: %s, Name: %s\n",d.mode, asStr(d.type), d.hash, d.name);
+}
+
+
+
+
+
+
+
+
+
+
 //ls
 // loop and create blob for each file
 // content = ...
@@ -67,11 +102,9 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
     if (!dir) return ERR_FAIL;
 
     struct dirent* entry;
-
-    while ((entry = readdir(dir)) != NULL)
+    while ((entry = readdir(dir)) != NULL) // next entry
     {
-        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0
-            || strcmp(entry->d_name, ".git") == 0)
+        if ( isSkipableEntry(entry) )
         {
             continue;
         }
@@ -83,13 +116,19 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
         }
 
 
-        gitMode mode = getMode(entry);
-        gitObjectType type = BLOB;
+
 
         char* hash;
         CHECK( createBlobObject(entry->d_name, &hash) );
 
-        printf("Mode: %i, Type: %s, Hash: %s, Name: %s\n", mode, asStr(type), hash, entry->d_name);
+        dirEntry d = {
+            .mode = getMode(entry),
+            .type = BLOB,
+            .hash = hash,
+            .name = entry->d_name
+        };
+
+        printDirEntry(d);
 
         free(hash);
     }
