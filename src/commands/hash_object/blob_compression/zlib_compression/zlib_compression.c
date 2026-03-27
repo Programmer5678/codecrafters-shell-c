@@ -16,7 +16,7 @@
 #include "../extract_blob_header/extract_blob_header.h"
 // #include "debug_compressed.h"
 
-ErrorCode compressed(char* contents, int contentsLength, char** result, unsigned long* resultLength)
+ErrorCode compressed(unsigned char* contents, size_t contentsLength, unsigned char** result, unsigned long* resultLength)
 {
     const unsigned long compressedBound = compressBound(contentsLength) + 100;
     *resultLength = compressedBound;
@@ -76,7 +76,7 @@ ErrorCode compressed(char* contents, int contentsLength, char** result, unsigned
 
 
 
-ErrorCode decompress(char* compressed, unsigned long compressedLength, unsigned long decompressedLength, char** result)
+ErrorCode decompress(unsigned char* compressed, unsigned long compressedLength, unsigned long decompressedLength, unsigned char** result)
 {
     *result = malloc(decompressedLength);
 

@@ -4,7 +4,7 @@
 #include <openssl/sha.h>
 
 void convertToHexStr(const unsigned char* rawHash, char* hexHash);
-void sha1Hash(char* toHash, int length, char* result);
-void computeBlobHash(const char* content, int contentLength, char* hash);
+void sha1Hash(char* toHash, int length, unsigned char* result);
+void computeBlobHash(const unsigned char* content, size_t contentLength, char* hash);
 
 #endif

@@ -7,7 +7,7 @@
 
 
 
-void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen);
+void addBlobHeader(const unsigned char* content, size_t contentLength, unsigned char** result, size_t* resultLen);
 void removeHeader(unsigned long contentLength, unsigned long headerLength, char* bufferWithHeader, char** result);
 
 

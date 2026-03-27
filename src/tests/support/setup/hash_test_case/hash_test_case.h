@@ -2,14 +2,14 @@
 #define HASH_TEST_CASE_H
 
 typedef struct {
-    char* content;
-    int contentLength;
+    unsigned char* content;
+    size_t contentLength;
 
-    char* contentWithHeader;
-    int contentWithHeaderLength;
+    unsigned char* contentWithHeader;
+    size_t contentWithHeaderLength;
 
-    char* contentCompressed;
-    int contentCompressedLength;
+    unsigned char* contentCompressed;
+    size_t contentCompressedLength;
 
     char expectedHash[41];
 

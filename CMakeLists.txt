@@ -16,6 +16,8 @@ find_package(Criterion REQUIRED)
 
 add_executable(git ${SOURCE_FILES})
 
+target_compile_options(git PRIVATE -Wall -Wextra -Wpedantic )
+
 target_link_libraries(git PRIVATE OpenSSL::Crypto)
 target_link_libraries(git PRIVATE ZLIB::ZLIB)
 target_link_libraries(git PRIVATE Criterion::Criterion)

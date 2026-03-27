@@ -15,18 +15,18 @@ void convertToHexStr(const unsigned char* rawHash, char* hexHash) {
 
 
 
-void sha1Hash(char* toHash, int length, char* result){
+void sha1Hash(char* toHash, int length, unsigned char* result){
     SHA1((unsigned char*)toHash, 
     length
     , result);
 }
 
-void computeBlobHash(const char* content, int contentLength, char* hash) {
+void computeBlobHash(const unsigned char* content, size_t contentLength, char* hash) {
     
     unsigned char rawHash[20];
 
-    char* contentWithHeader;
-    int contentWithHeaderLen;
+    unsigned char* contentWithHeader;
+    size_t contentWithHeaderLen;
     addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
 
     sha1Hash( contentWithHeader, contentWithHeaderLen, rawHash );

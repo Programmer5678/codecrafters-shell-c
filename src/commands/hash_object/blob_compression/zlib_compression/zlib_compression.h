@@ -6,8 +6,9 @@
 #define CODECRAFTERS_GIT_ZLIB_COMPRESSION_H
 
 #include "../blob_compression.h"
+#include <stdlib.h>
 
-ErrorCode compressed(char* contents, int contentsLength, char** result, unsigned long* resultLength);
-ErrorCode decompress(char* compressed, unsigned long compressedLength, unsigned long decompressedLength, char** result);
+ErrorCode compressed(unsigned char* contents, size_t contentsLength, unsigned char** result, unsigned long* resultLength);
+ErrorCode decompress(unsigned char* compressed, unsigned long compressedLength, unsigned long decompressedLength, unsigned char** result);
 
 #endif //CODECRAFTERS_GIT_ZLIB_COMPRESSION_H

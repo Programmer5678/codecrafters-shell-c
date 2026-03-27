@@ -10,7 +10,7 @@
 
 Test(test, blobCompress, .init = globalSetup) {
 
-    char* result;
+    unsigned char* result;
     unsigned long resultLength;
 
     assert( blobCompress(testHashObject.content, testHashObject.contentLength, &result, &resultLength) == ERR_OK );

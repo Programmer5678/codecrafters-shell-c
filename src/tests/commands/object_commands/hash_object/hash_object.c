@@ -89,7 +89,7 @@ Test(test, hashObjectError, .init = globalSetup) {
     const char* fakeFile = "abububu.txt";
     int result = runHashObject( fakeFile );
     assertRunCommandFail(result);
-2
+
 }
 
 Test(test, hashObjectTwice, .init = globalSetup) {

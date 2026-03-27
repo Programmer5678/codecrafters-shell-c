@@ -7,7 +7,7 @@
 
 Test(test, readContent, .init = globalSetup) {
 
-    char content[] = {
+    unsigned char content[] = {
         0x13, 0x7A, 0x00, 0xFF, 0x42, 0x9C, 
         0x10, 0xE1, 0x6D, 0x02, 0xB7, 0x5A
     };
@@ -17,7 +17,7 @@ Test(test, readContent, .init = globalSetup) {
     char* newFileContent;
     int newFileContentLength;
     cr_assert_eq ( readContent( newFile, &newFileContent, &newFileContentLength ), 0 );
-    cr_assert_str_eq(newFileContent, content);
+    cr_assert( memcmp(newFileContent, content, newFileContentLength) == 0);
     cr_assert_eq(newFileContentLength, contentLength, "Expected %i recieved new file content length %i.", 
                 contentLength, newFileContentLength);
 

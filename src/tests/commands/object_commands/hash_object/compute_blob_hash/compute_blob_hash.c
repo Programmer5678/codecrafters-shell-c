@@ -5,8 +5,8 @@
 
 Test(test, addBlobHead, .init = globalSetup) {
 
-    const char content[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 };
-    const char expectedContentWithHeader[] = { 'b', 'l', 'o', 'b', ' ', '6', '\0',  
+    const unsigned char content[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 };
+    const unsigned char expectedContentWithHeader[] = { 'b', 'l', 'o', 'b', ' ', '6', '\0',
                              0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 }; 
 
     char* contentWithHeader;
@@ -24,7 +24,7 @@ Test(test, sha1Hash, .init=globalSetup ){
     enum { RAW_HASH_LENGTH = 20 };
 
     // char toHash[] = { 'b', 'l' , 'o', 'b', ' ', '6', 0x00, 'H', 'e', 'l', 'l', 'o', '!' };
-    char toHash[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15, 0x00 , 0x12, 0x44, 0x55 };
+    unsigned char toHash[] = { 0x09, 0x11, 0xAA, 0x02, 0x00, 0x15, 0x00 , 0x12, 0x44, 0x55 };
 
     const int length = sizeof(toHash);
 

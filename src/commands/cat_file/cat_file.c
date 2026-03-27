@@ -40,7 +40,7 @@ ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
 
     char* compressedContents;
     int compressedContentsLength;
-    CHECK( readContent(fullPath, &compressedContents, &compressedContentsLength) );
+    CHECK( readContent(fullPath, &compressedContents, &compressedContentsLength));
     free(fullPath);
 
     char* content;

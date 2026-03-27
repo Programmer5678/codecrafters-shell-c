@@ -16,9 +16,9 @@
 
 
 
-ErrorCode blobCompress(char* contents,
+ErrorCode blobCompress(unsigned char* contents,
                        int contentsLength,
-                       char** result,
+                       unsigned char** result,
                        unsigned long* resultLength)
 {
     char* contentsWithHeader;

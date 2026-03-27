@@ -21,7 +21,7 @@
 
 
 
-void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen)
+void addBlobHeader(const unsigned char* content, size_t contentLength, unsigned char** result, size_t* resultLen)
 {
     const int UPPER_BOUND_NUM_DIGITS = 100;
 
@@ -31,8 +31,8 @@ void addBlobHeader(const char* content, int contentLength, char** result, int* r
         contentLength
     );
 
-    int headerLen = sprintf(*result, "blob %i", contentLength);
-    memcpy(*result + strlen(*result) + sizeof(""), content, contentLength);
+    int headerLen = sprintf((char*)*result, "blob %zu", contentLength);
+    memcpy(*result + strlen( (char*)*result) + sizeof(""), content, contentLength);
 
     *resultLen = headerLen + contentLength + 1;
 }

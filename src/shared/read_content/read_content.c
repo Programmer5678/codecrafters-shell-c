@@ -6,7 +6,7 @@
 #include "read_content.h"
 
 
-static ErrorCode allocateBuffer(int size, char** result) {
+static ErrorCode allocateBuffer(size_t size, unsigned char** result) {
     *result = malloc(size);
 
     if (*result == NULL) {
@@ -28,7 +28,7 @@ static ErrorCode openFile(const char* filePath, const char* mode, FILE** result)
 }
 
 
-ErrorCode readContent(const char* filePath, char** result, int* resultLength) {
+ErrorCode readContent(const char* filePath, unsigned char** result, size_t* resultLength) {
 
     FILE* file;
     if (openFile(filePath, "rb", &file) != ERR_OK) {

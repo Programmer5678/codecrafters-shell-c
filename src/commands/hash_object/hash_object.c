@@ -8,6 +8,8 @@
 #include "../../shared/string_builder/string_builder.h"
 #include "compute_blob_hash/compute_blob_hash.h"
 #include "blob_compression/blob_compression.h"
+#include "blob_compression/zlib_compression/zlib_compression.h"
+#include "blob_header/blob_header.h"
 
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {
@@ -82,9 +84,9 @@ static void outputHash( StringBuilder* stdoutBuffer, char* hash ){
 
 ErrorCode createBlobObject(const char* fileName, char** hashResult)
 {
-    char* contents;
+    unsigned char* contents;
     int contentsLength;
-    CHECK( readContent(fileName, &contents, &contentsLength) );
+    CHECK( readContent(fileName, &contents, &contentsLength));
 
     char* hash = malloc(20 * 2 + 1);
     *hashResult = hash;
@@ -105,12 +107,12 @@ ErrorCode createBlobObject(const char* fileName, char** hashResult)
 
     else
     {
-        char* contentWithHeader;
-        int contentWithHeaderLen;
+        unsigned char* contentWithHeader;
+        size_t contentWithHeaderLen;
         addBlobHeader( contents, contentsLength, &contentWithHeader, &contentWithHeaderLen );
         free(contents);
 
-        char* compressedContent;
+        unsigned char* compressedContent;
         unsigned long compressedContentLength;
         compressed( contentWithHeader, contentWithHeaderLen, &compressedContent, &compressedContentLength );
 

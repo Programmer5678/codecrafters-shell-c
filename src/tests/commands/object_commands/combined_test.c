@@ -15,7 +15,7 @@ static void runGitInit() {
     freeStringBuilder(ignored);
 }
 
-static void runHashNewFile(char* content, int contentLength){
+static void runHashNewFile(unsigned char* content, size_t contentLength){
     StringBuilder ignored = emptyStringBuilder();
     char* file = writeFileSetup( content, contentLength );
     char* hashCommand[] = {"git", "hash-object", "-w", file};

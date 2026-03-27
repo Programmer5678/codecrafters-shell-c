@@ -11,7 +11,7 @@
 
 Test(test, compress, .init = globalSetup)
 {
-    char* result;
+    unsigned char* result;
     unsigned long resultLength;
 
     cr_assert_eq( compressed( testHashObject.contentWithHeader, testHashObject.contentWithHeaderLength, &result, &resultLength ), ERR_OK );
@@ -26,11 +26,11 @@ Test(test, compress, .init = globalSetup)
 
 Test(test, decompress, .init = globalSetup) {
 
-    char* result;
+    unsigned char* result;
 
     cr_assert_eq(
         decompress(testHashObject.contentCompressed, testHashObject.contentCompressedLength,
-        testHashObject.contentWithHeaderLength , &result) , ERR_OK ) ;
+            testHashObject.contentWithHeaderLength , &result), ERR_OK ) ;
 
     cr_assert_eq(
         memcmp(result, testHashObject.contentWithHeader, testHashObject.contentWithHeaderLength ),
