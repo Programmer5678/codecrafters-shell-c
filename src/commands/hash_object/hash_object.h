@@ -1,5 +1,9 @@
-#ifndef COMMAND_HASH_OBJECT_H
-#define COMMAND_HASH_OBJECT_H
+//
+// Created by ruz on 3/27/26.
+//
+
+#ifndef CODECRAFTERS_GIT_HASH_OBJECT_H
+#define CODECRAFTERS_GIT_HASH_OBJECT_H
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +15,5 @@
 #include "../../shared/string_builder/string_builder.h"
 
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer );
-ErrorCode createBlobObject(const char* fileName, char** hashResult);
 
-#endif // COMMAND_HASH_OBJECT_H
+#endif //CODECRAFTERS_GIT_HASH_OBJECT_H

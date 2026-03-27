@@ -3,7 +3,7 @@
 #include <criterion/criterion.h>
 
 #include "../../../../support/setup/global_setup/global_setup.h"
-#include "../../../../../commands/hash_object/blob_compression/blob_compression.h"
+#include "../../../../../shared/create_blob_object/blob_compression/blob_compression.h"
 #include "../../../../support/setup/hash_test_case/test_hash_test_case.h"
 
 

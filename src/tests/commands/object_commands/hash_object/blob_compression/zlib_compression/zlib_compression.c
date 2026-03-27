@@ -5,7 +5,7 @@
 #include <assert.h>
 #include <string.h>
 #include <criterion/criterion.h>
-#include "../../../../../../commands/hash_object/blob_compression/zlib_compression/zlib_compression.h"
+#include "../../../../../../shared/create_blob_object/blob_compression/zlib_compression/zlib_compression.h"
 #include "../../../../../support/setup/global_setup/global_setup.h"
 #include "../../../../../support/setup/hash_test_case/test_hash_test_case.h"
 

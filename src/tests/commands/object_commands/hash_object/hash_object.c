@@ -17,7 +17,7 @@
 #include "../../../../shared/read_content/read_content.h"
 #include "../../../support/setup/hash_test_case/hash_test_case.h"
 #include "../../../support/setup/hash_test_case/test_hash_test_case.h"
-#include "../../../../commands/hash_object/hash_object.h"
+#include "../../../../shared/create_blob_object/create_blob_object.h"
 #include "../../../support/setup/global_setup/global_setup.h" 
 
 static void runGitInit(){

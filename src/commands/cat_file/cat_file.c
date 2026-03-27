@@ -5,7 +5,7 @@
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/git_object_path/git_object_path.h"
 #include "../../shared/file/file_exists/file_exists.h"
-#include "../hash_object/blob_compression/zlib_compression/zlib_compression.h"
+#include "../../shared/create_blob_object/blob_compression/zlib_compression/zlib_compression.h"
 
 
 ErrorCode assertPrettyFlag(const char** argv) {

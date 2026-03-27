@@ -1,8 +1,8 @@
 #include <criterion/criterion.h>
 #include "../../../../support/setup/global_setup/global_setup.h" 
 #include "../../../../support/setup/hash_test_case/test_hash_test_case.h"
-#include "../../../../../commands/hash_object/compute_blob_hash/compute_blob_hash.h"
-#include "../../../../../commands/hash_object/blob_header/blob_header.h"
+#include "../../../../../shared/create_blob_object/compute_blob_hash/compute_blob_hash.h"
+#include "../../../../../shared/create_blob_object/blob_header/blob_header.h"
 
 Test(test, addBlobHead, .init = globalSetup) {
 
