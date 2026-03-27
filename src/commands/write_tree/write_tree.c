@@ -12,7 +12,6 @@
 #include "../../shared/create_blob_object/create_blob_object.h"
 
 
-
 typedef enum
 {
     REG_FILE = 100644,
@@ -39,15 +38,15 @@ static gitMode getMode(struct dirent* entry)
 }
 
 
-
-typedef enum {
+typedef enum
+{
     BLOB
     // ,TREE
 } gitObjectType;
 
 static char* asStr(gitObjectType type)
 {
-    if ( type == BLOB )
+    if (type == BLOB)
     {
         return "blob";
     }
@@ -58,16 +57,11 @@ static char* asStr(gitObjectType type)
 }
 
 
-
 bool isSkipableEntry(struct dirent* entry)
 {
     return strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0
-            || strcmp(entry->d_name, ".git") == 0;
+        || strcmp(entry->d_name, ".git") == 0;
 }
-
-
-
-
 
 
 typedef struct
@@ -76,21 +70,33 @@ typedef struct
     gitObjectType type;
     char* hash;
     char* name;
-} dirEntry;
+} gitTreeEntry;
 
-void printDirEntry(dirEntry d)
+void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
 {
-    printf("Mode: %i, Type: %s, Hash: %s, Name: %s\n",d.mode, asStr(d.type), d.hash, d.name);
+    size_t sLength = snprintf(NULL, 0, "Mode: %i, Type: %s, Hash: %s, Name: %s\n", d.mode, asStr(d.type), d.hash,
+                              d.name) + 1;
+    char* s = malloc(sLength);
+    snprintf(s, sLength, "Mode: %i, Type: %s, Hash: %s, Name: %s\n", d.mode, asStr(d.type), d.hash, d.name);
+    *stdoutBuffer = append(*stdoutBuffer, s);
 }
 
 
+static size_t size( DIR* dir)
+{
+    size_t result = 0;
 
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != NULL) // next entry
+    {
+        result++;
+    }
 
+    rewinddir(dir);
 
+    return result;
 
-
-
-
+}
 
 //ls
 // loop and create blob for each file
@@ -102,9 +108,13 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
     if (!dir) return ERR_FAIL;
 
     struct dirent* entry;
+
+    gitTreeEntry* entries = malloc(size(dir) * sizeof(gitTreeEntry));
+    size_t index = 0;
+
     while ((entry = readdir(dir)) != NULL) // next entry
     {
-        if ( isSkipableEntry(entry) )
+        if (isSkipableEntry(entry))
         {
             continue;
         }
@@ -115,22 +125,25 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
             return ERR_FAIL;
         }
 
-
-
-
         char* hash;
-        CHECK( createBlobObject(entry->d_name, &hash) );
+        CHECK(createBlobObject(entry->d_name, &hash));
 
-        dirEntry d = {
+        gitTreeEntry d = {
             .mode = getMode(entry),
             .type = BLOB,
             .hash = hash,
             .name = entry->d_name
         };
 
-        printDirEntry(d);
+        entries[index] = d;
+        index++;
+    }
 
-        free(hash);
+    for (size_t i = 0; i < index; i++)
+    {
+        gitTreeEntry d = entries[i];
+        printTreeEntry(d, stdoutBuffer);
+        free(d.hash);
     }
 
     closedir(dir);
