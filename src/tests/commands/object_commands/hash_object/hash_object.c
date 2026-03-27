@@ -40,8 +40,8 @@ static void assertGitObject( HashTestCase object ){
     char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
     sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
 
-    char* objCompressedContent;
-    int objCompressedContentLength;
+    unsigned char* objCompressedContent;
+    size_t objCompressedContentLength;
     cr_assert_eq( readContent(objPath, &objCompressedContent, &objCompressedContentLength), ERR_OK);
     cr_assert( memcmp(objCompressedContent , object.contentCompressed, objCompressedContentLength ) == 0 );
     free(objCompressedContent);

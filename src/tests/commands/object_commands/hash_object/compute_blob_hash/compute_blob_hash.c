@@ -2,6 +2,7 @@
 #include "../../../../support/setup/global_setup/global_setup.h" 
 #include "../../../../support/setup/hash_test_case/test_hash_test_case.h"
 #include "../../../../../commands/hash_object/compute_blob_hash/compute_blob_hash.h"
+#include "../../../../../commands/hash_object/blob_header/blob_header.h"
 
 Test(test, addBlobHead, .init = globalSetup) {
 
@@ -9,8 +10,8 @@ Test(test, addBlobHead, .init = globalSetup) {
     const unsigned char expectedContentWithHeader[] = { 'b', 'l', 'o', 'b', ' ', '6', '\0',
                              0x09, 0x11, 0xAA, 0x02, 0x00, 0x15 }; 
 
-    char* contentWithHeader;
-    int contentWithHeaderLen;
+    unsigned char* contentWithHeader;
+    size_t contentWithHeaderLen;
 
     addBlobHeader( content, sizeof(content), &contentWithHeader, &contentWithHeaderLen );
     cr_assert_eq( contentWithHeaderLen, sizeof(expectedContentWithHeader) );
@@ -40,7 +41,7 @@ Test(test, sha1Hash, .init=globalSetup ){
         0xa7, 0x57, 0x4a, 0x94
     };  
 
-    sha1Hash( toHash, length, hash);
+    sha1Hash( (char*)toHash, length, hash);
     cr_assert_arr_eq(hash, expectedHash, RAW_HASH_LENGTH );
 }
 

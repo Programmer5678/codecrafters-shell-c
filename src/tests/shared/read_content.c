@@ -14,11 +14,11 @@ Test(test, readContent, .init = globalSetup) {
     const size_t contentLength = sizeof(content);
     char* newFile = writeFileSetup(content, contentLength );
 
-    char* newFileContent;
-    int newFileContentLength;
+    unsigned char* newFileContent;
+    size_t newFileContentLength;
     cr_assert_eq ( readContent( newFile, &newFileContent, &newFileContentLength ), 0 );
     cr_assert( memcmp(newFileContent, content, newFileContentLength) == 0);
-    cr_assert_eq(newFileContentLength, contentLength, "Expected %i recieved new file content length %i.", 
+    cr_assert_eq(newFileContentLength, contentLength, "Expected %zu recieved new file content length %zu.",
                 contentLength, newFileContentLength);
 
     free(newFile);

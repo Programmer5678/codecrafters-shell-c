@@ -45,7 +45,7 @@ ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
 
     char* content;
     unsigned long contentLength;
-    CHECK( blobDecompress(compressedContents, compressedContentsLength, &content, &contentLength ) );
+    CHECK( blobDecompress(compressedContents, compressedContentsLength, &content, &contentLength ));
 
     free(compressedContents);
     *stdoutBuffer = append(*stdoutBuffer, content);

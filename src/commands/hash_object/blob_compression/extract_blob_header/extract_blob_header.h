@@ -8,7 +8,7 @@
 #include "../../../../shared/errors.h"
 
 ErrorCode extractBlobHeader(
-    char* compressed,
+    unsigned char* compressed,
     unsigned long compressedLength,
     char** result,
     unsigned long* resultLength

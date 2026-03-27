@@ -56,9 +56,9 @@ unsigned long getContentsLength(char* compressed)
 
 
 
-ErrorCode blobDecompress(char* compressed,
+ErrorCode blobDecompress(unsigned char* compressed,
                          unsigned long compressedLength,
-                         char** result,
+                         unsigned char** result,
                          unsigned long* resultLength)
 {
     char* header;

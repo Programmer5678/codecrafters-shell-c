@@ -12,9 +12,9 @@ ErrorCode blobCompress(unsigned char* contents,
                        unsigned char** result,
                        unsigned long* resultLength);
 
-ErrorCode blobDecompress(char* compressed,
+ErrorCode blobDecompress(unsigned char* compressed,
                          unsigned long compressedLength,
-                         char** result,
+                         unsigned char** result,
                          unsigned long* resultLength);
 
 #endif //CODECRAFTERS_GIT_COMPRESSION_H

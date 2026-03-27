@@ -79,14 +79,14 @@ static ErrorCode calculateHeaderLength(
 }
 
 ErrorCode extractBlobHeader(
-    char* compressed,
+    unsigned char* compressed,
     unsigned long compressedLength,
     char** result,
     unsigned long* resultLength
 )
 {
-    const int UPPER_BOUND_NUM_DIGITS = 100;
-    const int maxHeaderLength = strlen("blob ") + UPPER_BOUND_NUM_DIGITS;
+    const size_t UPPER_BOUND_NUM_DIGITS = 100;
+    const size_t maxHeaderLength = strlen("blob ") + UPPER_BOUND_NUM_DIGITS;
 
     *result = malloc(maxHeaderLength);
 
@@ -97,7 +97,7 @@ ErrorCode extractBlobHeader(
     }
 
     CHECK(inflateStreamBlobHeader(
-        compressed,
+        (char*) compressed,
         compressedLength,
         *result,
         maxHeaderLength

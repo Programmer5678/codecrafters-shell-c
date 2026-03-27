@@ -48,8 +48,8 @@ Test(test, catFile, .init = globalSetup)
 
     assertRunCommandSuccessful(result);
 
-    char* compressedContents;
-    int compressedContentsLength;
+    unsigned char* compressedContents;
+    size_t compressedContentsLength;
     cr_assert_eq(readContent(objectFilePath, &compressedContents, &compressedContentsLength), ERR_OK,
                  "Failed read from git object.");
     free(objectFilePath);
@@ -60,8 +60,8 @@ Test(test, catFile, .init = globalSetup)
         compressedContentsLength,
         &testHashObject2);
 
-    char* contents;
-    unsigned long contentsLength;
+    unsigned char* contents;
+    size_t contentsLength;
     blobDecompress(compressedContents, compressedContentsLength, &contents, &contentsLength);
     free(compressedContents);
 
