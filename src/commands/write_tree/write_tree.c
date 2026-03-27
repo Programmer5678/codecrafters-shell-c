@@ -98,20 +98,67 @@ static size_t size( DIR* dir)
 
 }
 
-//ls
-// loop and create blob for each file
-// content = ...
-// hash content and write object ...
-ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
+void freeGitTreeEntry(gitTreeEntry d)
 {
-    DIR* dir = opendir(".");
-    if (!dir) return ERR_FAIL;
+    free(d.name);
+    free(d.hash);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+typedef struct {
+    gitTreeEntry* list;
+    size_t length;
+} Stack;
+
+Stack newStack(size_t size)
+{
+    return (Stack){ malloc(size * sizeof(gitTreeEntry) ), 0 };
+}
+
+void push(Stack* s, gitTreeEntry entry)
+{
+    (*s).list[(*s).length] = entry;
+    (*s).length++;
+}
+
+size_t length(Stack s)
+{
+    return s.length;
+}
+
+gitTreeEntry nth(Stack s, size_t i)
+{
+    return s.list[i];
+}
+
+void freeStack(Stack s)
+{
+    free(s.list);
+}
+
+
+ErrorCode createBlobs(DIR* dir, Stack* result)
+{
+
+    *result = newStack(
+       size(dir) * sizeof(gitTreeEntry)
+       );
 
     struct dirent* entry;
-
-    gitTreeEntry* entries = malloc(size(dir) * sizeof(gitTreeEntry));
-    size_t index = 0;
-
     while ((entry = readdir(dir)) != NULL) // next entry
     {
         if (isSkipableEntry(entry))
@@ -132,19 +179,34 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
             .mode = getMode(entry),
             .type = BLOB,
             .hash = hash,
-            .name = entry->d_name
+            .name = strdup(entry->d_name)
         };
 
-        entries[index] = d;
-        index++;
+        push(result, d);
+    }
+    return ERR_OK;
+}
+
+//ls
+// loop and create blob for each file
+// content = ...
+// hash content and write object ...
+ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
+{
+    DIR* dir = opendir(".");
+    if (!dir) return ERR_FAIL;
+
+    Stack treeEntries;
+    CHECK( createBlobs(dir, &treeEntries) );
+
+    for (size_t i = 0; i < length(treeEntries); i++)
+    {
+        gitTreeEntry d = nth(treeEntries,i);
+        printTreeEntry(d, stdoutBuffer);
+        freeGitTreeEntry(d);
     }
 
-    for (size_t i = 0; i < index; i++)
-    {
-        gitTreeEntry d = entries[i];
-        printTreeEntry(d, stdoutBuffer);
-        free(d.hash);
-    }
+    freeStack(treeEntries);
 
     closedir(dir);
     return ERR_OK;
