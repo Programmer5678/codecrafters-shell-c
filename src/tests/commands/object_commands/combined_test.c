@@ -15,30 +15,30 @@ static void runGitInit() {
     freeStringBuilder(ignored);
 }
 
-static void runHashNewFile(const char* content){
+static void runHashNewFile(char* content, int contentLength){
     StringBuilder ignored = emptyStringBuilder();
-    char* file = writeFileSetup( content, strlen(content) );
+    char* file = writeFileSetup( content, contentLength );
     char* hashCommand[] = {"git", "hash-object", "-w", file};
     runCommand(4, (const char**)hashCommand, &ignored);
     freeStringBuilder(ignored);
     free((void*)file);
 }
 
-static void assertStdoutMatchFileContent( StringBuilder catStdout, const char* content){
-    cr_assert_str_eq(data(catStdout), testHashObject.content);
+static void assertStdoutMatchFileContent( StringBuilder catStdout, HashTestCase testHashObject){
+    cr_assert( memcmp( data(catStdout), testHashObject.content, testHashObject.contentLength) == 0 );
 }
 
 Test(test, combinedHashCat, .init = globalSetup) {
 
     runGitInit();
-    runHashNewFile( testHashObject.content );    
+    runHashNewFile( testHashObject.content, testHashObject.contentLength );
 
     StringBuilder catStdout = emptyStringBuilder();
 
     const char* catCommand[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
     runCommand(4, catCommand, &catStdout );
     
-    assertStdoutMatchFileContent(catStdout, testHashObject.content);
+    assertStdoutMatchFileContent(catStdout, testHashObject);
 
     freeStringBuilder(catStdout);
 

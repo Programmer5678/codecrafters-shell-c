@@ -1,0 +1,46 @@
+//
+// Created by ruz on 3/25/26.
+//
+
+
+
+#include <stdio.h>
+#include <string.h>
+#include <zlib.h>
+
+#include "blob_header.h"
+
+#include <stdlib.h>
+
+#include "../../../shared/errors.h"
+
+
+
+
+
+
+
+
+void addBlobHeader(const char* content, int contentLength, char** result, int* resultLen)
+{
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+
+    *result = malloc(
+        strlen("blob ") +
+        UPPER_BOUND_NUM_DIGITS +
+        contentLength
+    );
+
+    int headerLen = sprintf(*result, "blob %i", contentLength);
+    memcpy(*result + strlen(*result) + sizeof(""), content, contentLength);
+
+    *resultLen = headerLen + contentLength + 1;
+}
+
+
+void removeHeader(unsigned long contentLength, unsigned long headerLength, char* bufferWithHeader, char** result)
+{
+    memcpy(*result,
+           bufferWithHeader + headerLength + 1,
+           contentLength);
+}

@@ -4,9 +4,7 @@
 #include "../commands/cat_file/cat_file.h"
 #include "../commands/init/init.h"
 #include "../commands/hash_object/hash_object.h"
-#include "../shared/read_content/read_content.h"
-#include "../shared/git_object_path/git_object_path.h"
-#include "../shared/file/file_exists/file_exists.h"
+#include "../commands/write_tree/write_tree.h"
 
 ErrorCode assertArgc( int argc , int val){
 
@@ -38,6 +36,11 @@ int runCommand(int argc, const char** argv, StringBuilder* stdoutBuffer) {
     } else if (strcmp(command, "cat-file") == 0) {
         CHECK( assertArgc(argc, 4) );
         CHECK( gitCatFile(argv, stdoutBuffer) );
+    }
+    else if ( strcmp(command, "write-tree") == 0)
+    {
+        CHECK( assertArgc(argc, 2) );
+        CHECK( gitWriteTree(argv, stdoutBuffer) );
     }
     else {
         fprintf(stderr, "Unknown command %s\n", command);

@@ -24,7 +24,8 @@ char* createObjectSetup (HashTestCase obj) {
         fprintf(stderr, "Failed to create object file %s: %s\n", objectFilePath, strerror(errno));
         exit(1);
     }
-    fprintf(objectFile, "%s", obj.content);
+
+    fwrite(obj.contentCompressed, 1, obj.contentCompressedLength, objectFile );
     fclose(objectFile);
 
     return strdup(objectFilePath);

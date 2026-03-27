@@ -1,5 +1,7 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>   // <--- needed for cr_redirect_stdout(), cr_redirect
+
+#include "../../../../commands/hash_object/blob_compression/blob_compression.h"
 #include "../../../support/setup/global_setup/global_setup.h"
 #include "../../init/init_setup/init_setup.h"
 #include "create_object_setup/create_object_setup.h"
@@ -9,54 +11,80 @@
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
 
+
+static void assertContentExpected(
+    const char* actual,
+    size_t actualLen,
+    const HashTestCase* tc)
+{
+    cr_assert_eq(actualLen, tc->contentCompressedLength);
+    cr_assert(memcmp(actual, tc->contentCompressed, actualLen) == 0);
+}
+
+static void assertStdoutExpected(
+    const char* contents,
+    size_t contentsLength,
+    const StringBuilder* stdoutBuf)
+{
+    cr_assert(memcmp(contents, data(*stdoutBuf), contentsLength) == 0);
+}
+
 //Lets be honest about the following test
 // Tests that cat file can read the contents properly, not the hashing logic
 //That we should test inside the hash-object test
 // And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
-Test(test, catFile, .init = globalSetup) {
-
+Test(test, catFile, .init = globalSetup)
+{
     StringBuilder ignore = emptyStringBuilder();
     gitInitSetup(&ignore);
     freeStringBuilder(ignore);
 
-    char* objectFilePath = createObjectSetup(testHashObject);
+    char* objectFilePath = createObjectSetup(testHashObject2);
 
     StringBuilder catFileStdout = emptyStringBuilder();
 
-    const char* command[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
-    int result = runCommand(4, command, &catFileStdout );
-    
+    const char* command[] = {"git", "cat-file", "-p", testHashObject2.expectedHash};
+    int result = runCommand(4, command, &catFileStdout);
+
     assertRunCommandSuccessful(result);
 
-
-    char* contents; 
-    int contentsLength;
-    cr_assert_eq( readContent(objectFilePath, &contents, &contentsLength), ERR_OK, "Failed read from git object.");
+    char* compressedContents;
+    int compressedContentsLength;
+    cr_assert_eq(readContent(objectFilePath, &compressedContents, &compressedContentsLength), ERR_OK,
+                 "Failed read from git object.");
     free(objectFilePath);
-    
-    cr_assert_str_eq( contents, data(catFileStdout) );
+    //We need to assert this equals the compressed
+
+    assertContentExpected(
+        compressedContents,
+        compressedContentsLength,
+        &testHashObject2);
+
+    char* contents;
+    unsigned long contentsLength;
+    blobDecompress(compressedContents, compressedContentsLength, &contents, &contentsLength);
+    free(compressedContents);
+
+    assertStdoutExpected(
+        contents,
+        contentsLength,
+        &catFileStdout);
 
     free(contents);
     freeStringBuilder(catFileStdout);
-
 }
 
 
-Test(test, catFileError, .init = globalSetup) {
-
+Test(test, catFileError, .init = globalSetup)
+{
     StringBuilder ignore = emptyStringBuilder();
     gitInitSetup(&ignore);
 
     const char* fakeHash = "a3c2567f9e1d4b8c0f6a2e9d7c3b1f8e4d6a9b2c";
-    const char* command[] = {"git", "cat-file", "-p", fakeHash };
-    int result = runCommand(4, command, &ignore );
+    const char* command[] = {"git", "cat-file", "-p", fakeHash};
+    int result = runCommand(4, command, &ignore);
 
     assertRunCommandFail(result);
 
     freeStringBuilder(ignore);
-
 }
-
-
-
-    

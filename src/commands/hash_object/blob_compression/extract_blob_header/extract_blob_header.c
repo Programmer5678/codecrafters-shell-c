@@ -1,0 +1,118 @@
+//
+// Created by ruz on 3/25/26.
+//
+
+#include <stdio.h>
+#include <string.h>
+#include <zlib.h>
+#include <stdlib.h>
+
+#include "extract_blob_header.h"
+#include "../compression_error/compression_error.h"
+
+static ErrorCode inflateStreamBlobHeader(
+    char* compressed,
+    unsigned long compressedLength,
+    char* outBuffer,
+    unsigned long outBufferSize
+)
+{
+    z_stream strm = {0};
+
+    if (inflateInit(&strm) != Z_OK)
+    {
+        fprintf(stderr, "inflateInit failed\n");
+        return ERR_FAIL;
+    }
+
+    strm.next_in = (Bytef*)compressed;
+    strm.avail_in = compressedLength;
+
+    strm.next_out = (Bytef*)outBuffer;
+    strm.avail_out = outBufferSize;
+
+    int rc = inflate(&strm, Z_NO_FLUSH);
+
+    inflateEnd(&strm);
+
+    if (rc != Z_OK && rc != Z_STREAM_END)
+    {
+        print_compress_error(rc);
+        return ERR_FAIL;
+    }
+
+    return ERR_OK;
+}
+
+static bool startsWithBlob(const char* buf)
+{
+    return memcmp(buf, "blob", 4) == 0;
+}
+
+static ErrorCode err_not_start_blob()
+{
+    fprintf(stderr, "Couldnt find short header starting with 'blob'\n");
+    return ERR_FAIL;
+}
+
+static ErrorCode err_no_header_end()
+{
+    fprintf(stderr, "Couldnt find short header ending in null byte\n");
+    return ERR_FAIL;
+}
+
+static ErrorCode calculateHeaderLength(
+    char* buffer,
+    unsigned long maxHeaderLength,
+    unsigned long* resultLength
+)
+{
+    unsigned char* headerEnd = memchr(buffer, 0x00, maxHeaderLength);
+
+    if (headerEnd == NULL)
+    {
+        return err_no_header_end();
+    }
+
+    *resultLength = headerEnd - (unsigned char*)buffer;
+    return ERR_OK;
+}
+
+ErrorCode extractBlobHeader(
+    char* compressed,
+    unsigned long compressedLength,
+    char** result,
+    unsigned long* resultLength
+)
+{
+    const int UPPER_BOUND_NUM_DIGITS = 100;
+    const int maxHeaderLength = strlen("blob ") + UPPER_BOUND_NUM_DIGITS;
+
+    *result = malloc(maxHeaderLength);
+
+    if (*result == NULL)
+    {
+        fprintf(stderr, "malloc failed\n");
+        return ERR_FAIL;
+    }
+
+    CHECK(inflateStreamBlobHeader(
+        compressed,
+        compressedLength,
+        *result,
+        maxHeaderLength
+    ) != ERR_OK) ;
+
+    if (!startsWithBlob(*result))
+    {
+        return err_not_start_blob();
+    }
+
+    CHECK(calculateHeaderLength(
+        *result,
+        maxHeaderLength,
+        resultLength
+    ));
+
+    return ERR_OK;
+}

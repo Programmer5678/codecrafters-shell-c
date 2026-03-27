@@ -65,7 +65,7 @@ Test(test, convertToHexStr, .init = globalSetup) {
 Test(test, computeBlobHash, .init = globalSetup) {
 
     char hash[41];
-    computeBlobHash( testHashObject.content, strlen(testHashObject.content), hash );
+    computeBlobHash( testHashObject.content, testHashObject.contentLength, hash );
     cr_assert_str_eq(hash, testHashObject.expectedHash);
 
 }

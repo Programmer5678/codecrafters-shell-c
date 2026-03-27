@@ -11,7 +11,6 @@
 #include "../../shared/string_builder/string_builder.h"
 
 ErrorCode gitHashObject( const char** argv, StringBuilder* stdoutBuffer );
-
-void testy();
+ErrorCode createBlobObject(const char* fileName, char** hashResult);
 
 #endif // COMMAND_HASH_OBJECT_H

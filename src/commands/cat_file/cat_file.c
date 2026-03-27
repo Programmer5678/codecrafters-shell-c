@@ -5,6 +5,7 @@
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/git_object_path/git_object_path.h"
 #include "../../shared/file/file_exists/file_exists.h"
+#include "../hash_object/blob_compression/zlib_compression/zlib_compression.h"
 
 
 ErrorCode assertPrettyFlag(const char** argv) {
@@ -37,13 +38,19 @@ ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
         return ERR_FAIL;
     }
 
-    char* contents; 
-    int contentsLength;
-    CHECK( readContent(fullPath, &contents, &contentsLength) );
-    *stdoutBuffer = append(*stdoutBuffer, contents);
-
-    free(contents);
+    char* compressedContents;
+    int compressedContentsLength;
+    CHECK( readContent(fullPath, &compressedContents, &compressedContentsLength) );
     free(fullPath);
+
+    char* content;
+    unsigned long contentLength;
+    CHECK( blobDecompress(compressedContents, compressedContentsLength, &content, &contentLength ) );
+
+    free(compressedContents);
+    *stdoutBuffer = append(*stdoutBuffer, content);
+
+    free(content);
 
     return ERR_OK;
 }

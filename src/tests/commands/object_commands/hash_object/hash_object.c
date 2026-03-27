@@ -40,19 +40,18 @@ static void assertGitObject( HashTestCase object ){
     char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
     sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
 
-    char* objContent;
-    int objContentLength;
-    cr_assert_eq( readContent(objPath, &objContent, &objContentLength), ERR_OK);
-
-    cr_assert_str_eq( objContent , object.content );
-    free(objContent);
+    char* objCompressedContent;
+    int objCompressedContentLength;
+    cr_assert_eq( readContent(objPath, &objCompressedContent, &objCompressedContentLength), ERR_OK);
+    cr_assert( memcmp(objCompressedContent , object.contentCompressed, objCompressedContentLength ) == 0 );
+    free(objCompressedContent);
     
 }
 
 
 Test(test, hashObject, .init = globalSetup) {
 
-    char* file = writeFileSetup( testHashObject.content, strlen(testHashObject.content) );
+    char* file = writeFileSetup( testHashObject.content, testHashObject.contentLength );
 
     runGitInit();
 
@@ -90,17 +89,17 @@ Test(test, hashObjectError, .init = globalSetup) {
     const char* fakeFile = "abububu.txt";
     int result = runHashObject( fakeFile );
     assertRunCommandFail(result);
-
+2
 }
 
-Test(test, hashObjectTwiceError, .init = globalSetup) {
+Test(test, hashObjectTwice, .init = globalSetup) {
 
     runGitInit();
 
-    char* file = writeFileSetup( testHashObject.content, strlen(testHashObject.content) );
+    char* file = writeFileSetup( testHashObject.content, testHashObject.contentLength );
     runHashObject((const char*)file);
     int secondRunResult = runHashObject((const char*)file);
-    assertRunCommandFail( secondRunResult );
+    assertRunCommandSuccessful( secondRunResult );
 
 }
 
