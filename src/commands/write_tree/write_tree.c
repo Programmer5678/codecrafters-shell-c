@@ -254,6 +254,8 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
     computeBlobHash( (unsigned char*)data(content), lengthSB( content ) + 1, hash );
     *stdoutBuffer = append(*stdoutBuffer, hash);
 
+
+
     freeStringBuilder(content);
 
 

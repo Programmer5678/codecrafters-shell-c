@@ -92,7 +92,7 @@ ErrorCode createObject(unsigned char* contents, size_t contentsLength, char** ha
     {
         unsigned char* contentWithHeader;
         size_t contentWithHeaderLen;
-        addBlobHeader( contents, contentsLength, &contentWithHeader, &contentWithHeaderLen );
+        addHeader( contents, contentsLength, &contentWithHeader, &contentWithHeaderLen, "blob");
         free(contents);
 
         unsigned char* compressedContent;

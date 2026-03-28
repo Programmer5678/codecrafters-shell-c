@@ -13,7 +13,7 @@ Test(test, addBlobHead, .init = globalSetup) {
     unsigned char* contentWithHeader;
     size_t contentWithHeaderLen;
 
-    addBlobHeader( content, sizeof(content), &contentWithHeader, &contentWithHeaderLen );
+    addHeader( content, sizeof(content), &contentWithHeader, &contentWithHeaderLen, "blob");
     cr_assert_eq( contentWithHeaderLen, sizeof(expectedContentWithHeader) );
     cr_assert_arr_eq( contentWithHeader, expectedContentWithHeader, contentWithHeaderLen );
     free(contentWithHeader);

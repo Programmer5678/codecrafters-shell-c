@@ -27,7 +27,7 @@ void computeBlobHash(const unsigned char* content, size_t contentLength, char* h
 
     unsigned char* contentWithHeader;
     size_t contentWithHeaderLen;
-    addBlobHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen );
+    addHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen, "blob");
 
     sha1Hash( contentWithHeader, contentWithHeaderLen, rawHash );
 

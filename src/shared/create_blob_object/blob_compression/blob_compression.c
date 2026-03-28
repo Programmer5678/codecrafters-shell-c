@@ -24,10 +24,10 @@ ErrorCode blobCompress(unsigned char* contents,
     char* contentsWithHeader;
     int contentsWithHeaderLength;
 
-    addBlobHeader(contents,
+    addHeader(contents,
                   contentsLength,
                   &contentsWithHeader,
-                  &contentsWithHeaderLength);
+                  &contentsWithHeaderLength, "blob");
 
     printBytes(contentsWithHeader, contentsWithHeaderLength);
     ErrorCode ret = compressed(contentsWithHeader,
