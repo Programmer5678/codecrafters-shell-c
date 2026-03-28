@@ -68,13 +68,8 @@ static ErrorCode writeFile(const char* fullPath, char* contents, unsigned long c
 
 
 
-
-
-ErrorCode createBlobObject(const char* fileName, char** hashResult)
+ErrorCode createObject(unsigned char* contents, size_t contentsLength, char** hashResult)
 {
-    unsigned char* contents;
-    int contentsLength;
-    CHECK( readContent(fileName, &contents, &contentsLength));
 
     char* hash = malloc(20 * 2 + 1);
     *hashResult = hash;
@@ -114,6 +109,17 @@ ErrorCode createBlobObject(const char* fileName, char** hashResult)
     }
 
     return ERR_OK;
+}
+
+
+ErrorCode createBlobObject(const char* fileName, char** hashResult)
+{
+    unsigned char* contents;
+    size_t contentsLength;
+    CHECK( readContent(fileName, &contents, &contentsLength));
+
+    return createObject( contents, contentsLength, hashResult );
+
 }
 
 
