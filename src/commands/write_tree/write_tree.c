@@ -72,16 +72,9 @@ typedef struct
     char* name;
 } gitTreeEntry;
 
-void printTreeEntry2(gitTreeEntry d, StringBuilder* stdoutBuffer)
-{
-    size_t sLength = snprintf(NULL, 0, "Mode: %i, Type: %s, Hash: %s, Name: %s\n", d.mode, asStr(d.type), d.hash,
-                              d.name) + 1;
-    char* s = malloc(sLength);
-    snprintf(s, sLength, "Mode: %i, Type: %s, Hash: %s, Name: %s\n", d.mode, asStr(d.type), d.hash, d.name);
-    *stdoutBuffer = append(*stdoutBuffer, s);
-}
 
-void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
+
+char* asString(gitTreeEntry d)
 {
     size_t len = snprintf(
         NULL, 0,
@@ -103,8 +96,20 @@ void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
         d.name
     );
 
-    *stdoutBuffer = append(*stdoutBuffer, s);
+    return s;
 }
+
+void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
+{
+    char* s = asString(d);
+    *stdoutBuffer = append(*stdoutBuffer, s );
+    free(s);
+}
+
+
+
+
+
 
 
 static size_t size(DIR* dir)
@@ -199,12 +204,26 @@ ErrorCode createBlobs(DIR* dir, Stack* result)
 
 void printEntries(Stack treeEntries, StringBuilder* stdoutBuffer)
 {
+
+    char** strings = malloc(length(treeEntries) * sizeof(char*) );
+
     for (size_t i = 0; i < length(treeEntries); i++)
     {
         gitTreeEntry d = nth(treeEntries, i);
-        printTreeEntry(d, stdoutBuffer);
+        strings[i] = asString(d);
         freeGitTreeEntry(d);
     }
+
+    for (size_t i = 0; i < length(treeEntries); i++)
+    {
+        *stdoutBuffer = append( *stdoutBuffer, strings[i] );
+    }
+
+    for (size_t i = 0; i < length(treeEntries); i++)
+    {
+        free(strings[i]);
+    }
+
 }
 
 //ls
@@ -220,6 +239,15 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
     CHECK(createBlobs(dir, &treeEntries));
 
     printEntries(treeEntries, stdoutBuffer);
+
+
+    // //Get content ( instead of printEntries save entries or something )
+    // //computeBlobHash (*  - should compress with tree header instead ) - like tree 7\0 not blob 7\0
+    // // compress and write to file
+    // char* hash;
+    // char* content;
+    // size_t contentLength;
+    // computeBlobHash(content, contentLength, hash );
 
     freeStack(treeEntries);
 
