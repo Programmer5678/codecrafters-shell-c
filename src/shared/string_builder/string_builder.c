@@ -38,3 +38,8 @@ void freeStringBuilder(StringBuilder sb){
 char* data(StringBuilder sb){
     return sb._data;
 }
+
+size_t lengthSB(StringBuilder sb)
+{
+    return strlen(sb._data);
+}

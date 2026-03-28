@@ -21,6 +21,8 @@ StringBuilder emptyStringBuilder();
 // Append a C-string to the StringBuilder
 StringBuilder append(StringBuilder sb, const char* st);
 
+
+size_t lengthSB(StringBuilder sb);
 // Free the StringBuilder's internal memory
 void freeStringBuilder(StringBuilder sb);
 

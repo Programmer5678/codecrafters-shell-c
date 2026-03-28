@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 
 #include "../../shared/create_blob_object/create_blob_object.h"
+#include "../../shared/create_blob_object/compute_blob_hash/compute_blob_hash.h"
 
 
 typedef enum
@@ -44,7 +45,7 @@ typedef enum
     // ,TREE
 } gitObjectType;
 
-static char* asStr(gitObjectType type)
+static char* typeAsStr(gitObjectType type)
 {
     if (type == BLOB)
     {
@@ -74,13 +75,13 @@ typedef struct
 
 
 
-char* asString(gitTreeEntry d)
+char* treeEntryAsStr(gitTreeEntry d)
 {
     size_t len = snprintf(
         NULL, 0,
         "%06d %s %s\t%s\n",
         d.mode,
-        asStr(d.type),
+        typeAsStr(d.type),
         d.hash,
         d.name
     ) + 1;
@@ -91,7 +92,7 @@ char* asString(gitTreeEntry d)
         s, len,
         "%06d %s %s\t%s\n",
         d.mode,
-        asStr(d.type),
+        typeAsStr(d.type),
         d.hash,
         d.name
     );
@@ -101,7 +102,7 @@ char* asString(gitTreeEntry d)
 
 void printTreeEntry(gitTreeEntry d, StringBuilder* stdoutBuffer)
 {
-    char* s = asString(d);
+    char* s = treeEntryAsStr(d);
     *stdoutBuffer = append(*stdoutBuffer, s );
     free(s);
 }
@@ -203,7 +204,7 @@ ErrorCode createBlobs(DIR* dir, Stack* result)
 }
 
 
-StringBuilder asSt(Stack treeEntries)
+StringBuilder treeEntriesAsSt(Stack treeEntries)
 {
     StringBuilder result = emptyStringBuilder();
 
@@ -211,7 +212,7 @@ StringBuilder asSt(Stack treeEntries)
     {
         gitTreeEntry d = nth(treeEntries, i);
 
-        char* s = asString(d);
+        char* s = treeEntryAsStr(d);
         result = append(result, s);
         free(s);
 
@@ -225,7 +226,7 @@ StringBuilder asSt(Stack treeEntries)
 void printEntries(Stack treeEntries, StringBuilder* stdoutBuffer)
 {
 
-    StringBuilder fudge = asSt(treeEntries);
+    StringBuilder fudge = treeEntriesAsSt(treeEntries);
 
     *stdoutBuffer = append( *stdoutBuffer, data(fudge) );
     freeStringBuilder(fudge);
@@ -247,7 +248,13 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
     Stack treeEntries;
     CHECK(createBlobs(dir, &treeEntries));
 
-    printEntries(treeEntries, stdoutBuffer);
+    StringBuilder content = treeEntriesAsSt(treeEntries);
+
+    char hash[41];
+    computeBlobHash( (unsigned char*)data(content), lengthSB( content ) + 1, hash );
+    *stdoutBuffer = append(*stdoutBuffer, hash);
+
+    freeStringBuilder(content);
 
 
     // //Get content ( instead of printEntries save entries or something )
