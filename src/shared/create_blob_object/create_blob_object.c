@@ -90,16 +90,10 @@ ErrorCode createObject(unsigned char* contents, size_t contentsLength, char** ha
 
     else
     {
-        unsigned char* contentWithHeader;
-        size_t contentWithHeaderLen;
-        addHeader( contents, contentsLength, &contentWithHeader, &contentWithHeaderLen, "blob");
-        free(contents);
-
         unsigned char* compressedContent;
         unsigned long compressedContentLength;
-        compressed( contentWithHeader, contentWithHeaderLen, &compressedContent, &compressedContentLength );
 
-        free(contentWithHeader);
+        blobCompress(contents, contentsLength, &compressedContent, &compressedContentLength);
 
         // CHECK( writeFile( fullPath, contents, contentsLength ) );
         CHECK( writeFile( fullPath, compressedContent, compressedContentLength ) );
