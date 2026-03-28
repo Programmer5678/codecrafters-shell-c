@@ -202,29 +202,38 @@ ErrorCode createBlobs(DIR* dir, Stack* result)
     return ERR_OK;
 }
 
-void printEntries(Stack treeEntries, StringBuilder* stdoutBuffer)
-{
 
-    char** strings = malloc(length(treeEntries) * sizeof(char*) );
+StringBuilder asSt(Stack treeEntries)
+{
+    StringBuilder result = emptyStringBuilder();
 
     for (size_t i = 0; i < length(treeEntries); i++)
     {
         gitTreeEntry d = nth(treeEntries, i);
-        strings[i] = asString(d);
+
+        char* s = asString(d);
+        result = append(result, s);
+        free(s);
+
         freeGitTreeEntry(d);
     }
 
-    for (size_t i = 0; i < length(treeEntries); i++)
-    {
-        *stdoutBuffer = append( *stdoutBuffer, strings[i] );
-    }
-
-    for (size_t i = 0; i < length(treeEntries); i++)
-    {
-        free(strings[i]);
-    }
+    return result;
 
 }
+
+void printEntries(Stack treeEntries, StringBuilder* stdoutBuffer)
+{
+
+    StringBuilder fudge = asSt(treeEntries);
+
+    *stdoutBuffer = append( *stdoutBuffer, data(fudge) );
+    freeStringBuilder(fudge);
+}
+
+
+
+
 
 //ls
 // loop and create blob for each file
