@@ -11,7 +11,7 @@
 
 #include "../../shared/create_blob_object/create_blob_object.h"
 #include "../../shared/create_blob_object/compute_blob_hash/compute_blob_hash.h"
-
+#include "../../shared/create_blob_object/git_object_type/git_object_type.h"
 
 typedef enum
 {
@@ -39,23 +39,6 @@ static gitMode getMode(struct dirent* entry)
 }
 
 
-typedef enum
-{
-    BLOB
-    // ,TREE
-} gitObjectType;
-
-static char* typeAsStr(gitObjectType type)
-{
-    if (type == BLOB)
-    {
-        return "blob";
-    }
-    else
-    {
-        return "SHIT";
-    }
-}
 
 
 bool isSkipableEntry(struct dirent* entry)
@@ -68,7 +51,7 @@ bool isSkipableEntry(struct dirent* entry)
 typedef struct
 {
     gitMode mode;
-    gitObjectType type;
+    GitObjectType type;
     char* hash;
     char* name;
 } gitTreeEntry;
@@ -250,8 +233,10 @@ ErrorCode gitWriteTree(const char** argv, StringBuilder* stdoutBuffer)
 
     StringBuilder content = treeEntriesAsSt(treeEntries);
 
+    const GitObjectHandler obj = { .type = BLOB};
+
     char hash[41];
-    computeBlobHash( (unsigned char*)data(content), lengthSB( content ) + 1, hash );
+    computeGitObjectHash( obj, (unsigned char*)data(content), lengthSB( content ) + 1, hash);
     *stdoutBuffer = append(*stdoutBuffer, hash);
 
 

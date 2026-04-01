@@ -60,9 +60,11 @@ Test(test, catFile, .init = globalSetup)
         compressedContentsLength,
         &testHashObject2);
 
+    const GitObjectHandler obj = { .type = BLOB };
+
     unsigned char* contents;
     size_t contentsLength;
-    blobDecompress(compressedContents, compressedContentsLength, &contents, &contentsLength);
+    gitObjectDecompress(obj, compressedContents, compressedContentsLength, &contents, &contentsLength);
     free(compressedContents);
 
     assertStdoutExpected(

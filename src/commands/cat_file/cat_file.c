@@ -6,7 +6,8 @@
 #include "../../shared/git_object_path/git_object_path.h"
 #include "../../shared/file/file_exists/file_exists.h"
 #include "../../shared/create_blob_object/blob_compression/zlib_compression/zlib_compression.h"
-
+#include "../../shared/create_blob_object/git_object_handler/git_object_handler.h"
+#include "../../shared/create_blob_object/git_object_type/git_object_type.h"
 
 ErrorCode assertPrettyFlag(const char** argv) {
     const char* flag = argv[2];
@@ -43,9 +44,11 @@ ErrorCode gitCatFile(const char** argv, StringBuilder* stdoutBuffer ) {
     CHECK( readContent(fullPath, &compressedContents, &compressedContentsLength));
     free(fullPath);
 
+    GitObjectHandler obj = { .type = BLOB };
+
     char* content;
     unsigned long contentLength;
-    CHECK( blobDecompress(compressedContents, compressedContentsLength, &content, &contentLength ));
+    CHECK( gitObjectDecompress( obj, compressedContents, compressedContentsLength, &content, &contentLength ));
 
     free(compressedContents);
     *stdoutBuffer = append(*stdoutBuffer, content);

@@ -3,8 +3,10 @@
 
 #include <openssl/sha.h>
 
+#include "../git_object_handler/git_object_handler.h"
+
 void convertToHexStr(const unsigned char* rawHash, char* hexHash);
 void sha1Hash(char* toHash, int length, unsigned char* result);
-void computeBlobHash(const unsigned char* content, size_t contentLength, char* hash);
+void computeGitObjectHash(GitObjectHandler obj, const unsigned char* content, size_t contentLength, char* hash);
 
 #endif

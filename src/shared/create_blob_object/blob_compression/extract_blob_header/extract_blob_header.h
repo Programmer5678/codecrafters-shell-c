@@ -7,11 +7,13 @@
 
 #include "../../../../shared/errors.h"
 
-ErrorCode extractBlobHeader(
+#include "../../git_object_handler/git_object_handler.h"
+
+ErrorCode extractObjectHeader(
+    GitObjectHandler obj,
     unsigned char* compressed,
     unsigned long compressedLength,
-    char** result,
-    unsigned long* resultLength
+    char** result, unsigned long* resultLength
 );
 
 #endif //CODECRAFTERS_GIT_EXTRACT_BLOB_HEADER_H

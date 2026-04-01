@@ -5,6 +5,7 @@
 #include "compute_blob_hash.h"
 #include "../blob_header/blob_header.h"
 
+
 void convertToHexStr(const unsigned char* rawHash, char* hexHash) {
     for (int i = 0; i < 20; i++) {
         unsigned char* cur = hexHash + (i * 2);
@@ -21,13 +22,15 @@ void sha1Hash(char* toHash, int length, unsigned char* result){
     , result);
 }
 
-void computeBlobHash(const unsigned char* content, size_t contentLength, char* hash) {
+
+
+void computeGitObjectHash(GitObjectHandler obj, const unsigned char* content, size_t contentLength, char* hash) {
     
     unsigned char rawHash[20];
 
     unsigned char* contentWithHeader;
     size_t contentWithHeaderLen;
-    addHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen, "blob");
+    addHeader( content, contentLength, &contentWithHeader, &contentWithHeaderLen, typeAsStr(obj.type));
 
     sha1Hash( contentWithHeader, contentWithHeaderLen, rawHash );
 

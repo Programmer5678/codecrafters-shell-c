@@ -13,13 +13,11 @@
 #include "compression_error/compression_error.h"
 #include "extract_blob_header/extract_blob_header.h"
 
-
-
-
-ErrorCode blobCompress(unsigned char* contents,
-                       int contentsLength,
-                       unsigned char** result,
-                       unsigned long* resultLength)
+ErrorCode gitObjectCompress(
+    GitObjectHandler obj,
+    unsigned char* contents,
+    int contentsLength,
+    unsigned char** result, unsigned long* resultLength)
 {
     char* contentsWithHeader;
     int contentsWithHeaderLength;
@@ -27,7 +25,7 @@ ErrorCode blobCompress(unsigned char* contents,
     addHeader(contents,
                   contentsLength,
                   &contentsWithHeader,
-                  &contentsWithHeaderLength, "blob");
+                  &contentsWithHeaderLength, typeAsStr(obj.type));
 
     printBytes(contentsWithHeader, contentsWithHeaderLength);
     ErrorCode ret = compressed(contentsWithHeader,
@@ -56,17 +54,19 @@ unsigned long getContentsLength(char* compressed)
 
 
 
-ErrorCode blobDecompress(unsigned char* compressed,
-                         unsigned long compressedLength,
-                         unsigned char** result,
-                         unsigned long* resultLength)
+ErrorCode gitObjectDecompress(
+
+    GitObjectHandler obj,
+    unsigned char* compressed,
+    unsigned long compressedLength,
+    unsigned char** result, unsigned long* resultLength)
 {
     char* header;
     unsigned long headerLength;
     ErrorCode err;
 
-    err = extractBlobHeader(compressed, compressedLength,
-                            &header, &headerLength);
+    err = extractObjectHeader(obj, compressed,
+                              compressedLength, &header, &headerLength);
     if (err != ERR_OK)
     {
         return err;

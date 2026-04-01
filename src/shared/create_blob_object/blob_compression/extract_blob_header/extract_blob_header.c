@@ -10,6 +10,8 @@
 #include "extract_blob_header.h"
 #include "../compression_error/compression_error.h"
 
+
+
 static ErrorCode inflateStreamBlobHeader(
     char* compressed,
     unsigned long compressedLength,
@@ -78,15 +80,16 @@ static ErrorCode calculateHeaderLength(
     return ERR_OK;
 }
 
-ErrorCode extractBlobHeader(
+
+ErrorCode extractObjectHeader(
+    GitObjectHandler obj,
     unsigned char* compressed,
     unsigned long compressedLength,
-    char** result,
-    unsigned long* resultLength
+    char** result, unsigned long* resultLength
 )
 {
     const size_t UPPER_BOUND_NUM_DIGITS = 100;
-    const size_t maxHeaderLength = strlen("blob ") + UPPER_BOUND_NUM_DIGITS;
+    const size_t maxHeaderLength = strlen( typeAsStr(obj.type) ) + strlen(" ") + UPPER_BOUND_NUM_DIGITS;
 
     *result = malloc(maxHeaderLength);
 

@@ -67,13 +67,14 @@ static ErrorCode writeFile(const char* fullPath, char* contents, unsigned long c
 
 
 
-
-ErrorCode createObject(unsigned char* contents, size_t contentsLength, char** hashResult)
+ErrorCode createObject(GitObjectHandler obj, unsigned char* contents, size_t contentsLength, char** hashResult)
 {
 
     char* hash = malloc(20 * 2 + 1);
     *hashResult = hash;
-    computeBlobHash(contents, contentsLength, hash);
+
+    // const GitObjectHandler obj = { .type = BLOB};
+    computeGitObjectHash(obj, contents, contentsLength, hash);
 
     GitObjectPath path = makeGitObjectPath(hash);
 
@@ -93,7 +94,7 @@ ErrorCode createObject(unsigned char* contents, size_t contentsLength, char** ha
         unsigned char* compressedContent;
         unsigned long compressedContentLength;
 
-        blobCompress(contents, contentsLength, &compressedContent, &compressedContentLength);
+        gitObjectCompress(obj, contents, contentsLength, &compressedContent, &compressedContentLength);
 
         // CHECK( writeFile( fullPath, contents, contentsLength ) );
         CHECK( writeFile( fullPath, compressedContent, compressedContentLength ) );
@@ -112,7 +113,9 @@ ErrorCode createBlobObject(const char* fileName, char** hashResult)
     size_t contentsLength;
     CHECK( readContent(fileName, &contents, &contentsLength));
 
-    return createObject( contents, contentsLength, hashResult );
+    GitObjectHandler obj = { .type = BLOB};
+
+    return createObject( obj, contents, contentsLength, hashResult);
 
 }
 

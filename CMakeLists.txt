@@ -7,6 +7,7 @@ list( APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" )
 file(GLOB_RECURSE SOURCE_FILES src/*.c src/*.h)
 
 set(CMAKE_C_STANDARD 23) # Enable the C23 standard
+set(CMAKE_BUILD_TYPE Debug) # Debug symbols
 
 find_package(OpenSSL REQUIRED)
 find_package(ZLIB REQUIRED)
