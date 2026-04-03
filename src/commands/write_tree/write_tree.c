@@ -9,9 +9,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "../../shared/create_blob_object/create_blob_object.h"
-#include "../../shared/create_blob_object/compute_blob_hash/compute_blob_hash.h"
-#include "../../shared/create_blob_object/git_object_type/git_object_type.h"
+#include "../../shared/git_object/create_blob_object.h"
+#include "../../shared/git_object/compute_blob_hash/compute_blob_hash.h"
+#include "../../shared/git_object/git_object_type/git_object_type.h"
 
 typedef enum
 {

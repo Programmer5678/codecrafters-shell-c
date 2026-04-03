@@ -46,14 +46,14 @@ static ErrorCode inflateStreamBlobHeader(
     return ERR_OK;
 }
 
-static bool startsWithBlob(const char* buf)
+static bool headerTypeMatchesExpected(GitObjectHandler obj, const char* buf)
 {
-    return memcmp(buf, "blob", 4) == 0;
+    return memcmp(buf, typeAsStr(obj.type), strlen(typeAsStr(obj.type)) ) == 0;
 }
 
-static ErrorCode err_not_start_blob()
+static ErrorCode errHeaderNotMatchExpected()
 {
-    fprintf(stderr, "Couldnt find short header starting with 'blob'\n");
+    fprintf(stderr, "Header type doesnt match expected\n");
     return ERR_FAIL;
 }
 
@@ -106,9 +106,9 @@ ErrorCode extractObjectHeader(
         maxHeaderLength
     ) != ERR_OK) ;
 
-    if (!startsWithBlob(*result))
+    if (!headerTypeMatchesExpected(obj, *result))
     {
-        return err_not_start_blob();
+        return errHeaderNotMatchExpected();
     }
 
     CHECK(calculateHeaderLength(

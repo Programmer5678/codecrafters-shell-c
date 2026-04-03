@@ -5,9 +5,9 @@
 #include "../../shared/read_content/read_content.h"
 #include "../../shared/git_object_path/git_object_path.h"
 #include "../../shared/file/file_exists/file_exists.h"
-#include "../../shared/create_blob_object/blob_compression/zlib_compression/zlib_compression.h"
-#include "../../shared/create_blob_object/git_object_handler/git_object_handler.h"
-#include "../../shared/create_blob_object/git_object_type/git_object_type.h"
+#include "../../shared/git_object/blob_compression/zlib_compression/zlib_compression.h"
+#include "../../shared/git_object/git_object_handler/git_object_handler.h"
+#include "../../shared/git_object/git_object_type/git_object_type.h"
 
 ErrorCode assertPrettyFlag(const char** argv) {
     const char* flag = argv[2];
