@@ -6,9 +6,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include "../../shared/errors.h"
-#include "../../shared/git_object_path/git_object_path.h"
-#include "../../shared/string_builder/string_builder.h"
+#include "../../errors.h"
+#include "../../../shared/git_object/path_module/git_object_path.h"
+#include "../../string_builder/string_builder.h"
 
 ErrorCode createBlobObject(const char* fileName, char** hashResult);
 

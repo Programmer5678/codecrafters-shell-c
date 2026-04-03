@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "compute_blob_hash.h"
-#include "../blob_header/blob_header.h"
+#include "../header/blob_header.h"
 
 
 void convertToHexStr(const unsigned char* rawHash, char* hexHash) {

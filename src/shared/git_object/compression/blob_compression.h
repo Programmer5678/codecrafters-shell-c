@@ -6,7 +6,7 @@
 #define CODECRAFTERS_GIT_COMPRESSION_H
 
 #include "../../../shared/errors.h"
-#include "../git_object_handler/git_object_handler.h"
+#include "../handler_module/git_object_handler.h"
 
 
 ErrorCode gitObjectCompress(GitObjectHandler obj,

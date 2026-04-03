@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
-#include "../../blob_header/blob_header.h"
+#include "../../header/blob_header.h"
 
 #include "../../../../shared/print_bytes/print_bytes.h"
 #include "../compression_error/compression_error.h"

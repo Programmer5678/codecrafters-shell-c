@@ -5,7 +5,7 @@
 #ifndef CODECRAFTERS_GIT_GIT_OBJECT_HANDLER_H
 #define CODECRAFTERS_GIT_GIT_OBJECT_HANDLER_H
 
-#include "../git_object_type/git_object_type.h"
+#include "../type_module/git_object_type.h"
 
 typedef struct
 {

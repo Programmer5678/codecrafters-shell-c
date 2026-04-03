@@ -3,13 +3,13 @@
 #include <stdbool.h>
 
 #include "create_blob_object.h"
-#include "../../shared/read_content/read_content.h"
-#include "../../shared/file/file_exists/file_exists.h"
-#include "../../shared/string_builder/string_builder.h"
-#include "compute_blob_hash/compute_blob_hash.h"
-#include "blob_compression/blob_compression.h"
-#include "blob_compression/zlib_compression/zlib_compression.h"
-#include "blob_header/blob_header.h"
+#include "../../read_content/read_content.h"
+#include "../../file/file_exists/file_exists.h"
+#include "../../string_builder/string_builder.h"
+#include "../hash/compute_blob_hash.h"
+#include "../compression/blob_compression.h"
+#include "../compression/zlib_compression/zlib_compression.h"
+#include "../header/blob_header.h"
 
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {

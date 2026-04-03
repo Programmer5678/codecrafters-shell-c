@@ -3,7 +3,7 @@
 
 #include <openssl/sha.h>
 
-#include "../git_object_handler/git_object_handler.h"
+#include "../handler_module/git_object_handler.h"
 
 void convertToHexStr(const unsigned char* rawHash, char* hexHash);
 void sha1Hash(char* toHash, int length, unsigned char* result);
