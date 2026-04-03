@@ -7,7 +7,7 @@
 #include <string.h>
 #include <zlib.h>
 #include "object_compression.h"
-#include "../header/blob_header.h"
+#include "../header/header.h"
 
 #include "../../../shared/print_bytes/print_bytes.h"
 #include "compression_error/compression_error.h"

@@ -8,7 +8,7 @@
 #include <string.h>
 #include <zlib.h>
 
-#include "blob_header.h"
+#include "header.h"
 
 #include <stdlib.h>
 

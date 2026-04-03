@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "compute_blob_hash.h"
-#include "../header/blob_header.h"
+#include "compute_hash.h"
+#include "../header/header.h"
 
 
 void convertToHexStr(const unsigned char* rawHash, char* hexHash) {

@@ -6,10 +6,10 @@
 #include "../../read_content/read_content.h"
 #include "../../file/file_exists/file_exists.h"
 #include "../../string_builder/string_builder.h"
-#include "../hash/compute_blob_hash.h"
+#include "../hash/compute_hash.h"
 #include "../compression/object_compression.h"
 #include "../compression/zlib_compression/zlib_compression.h"
-#include "../header/blob_header.h"
+#include "../header/header.h"
 
 
 static ErrorCode getFullDir(GitObjectPath path, char** result) {
