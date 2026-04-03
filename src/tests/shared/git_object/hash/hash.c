@@ -72,3 +72,13 @@ Test(test, computeBlobHash, .init = globalSetup) {
     cr_assert_str_eq(hash, testHashObject.expectedHash);
 
 }
+
+Test(test, computeTreeHash, .init = globalSetup) {
+
+    const GitObjectHandler obj = { .type = TREE};
+
+    char hash[41];
+    computeGitObjectHash( obj, testHashObject3.content, testHashObject3.contentLength, hash);
+    cr_assert_str_eq(hash, testHashObject3.expectedHash);
+
+}

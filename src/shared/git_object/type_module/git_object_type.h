@@ -8,7 +8,7 @@
 typedef enum
 {
     BLOB
-    // ,TREE
+    ,TREE
 } GitObjectType;
 
 static char* typeAsStr(GitObjectType type)
@@ -16,6 +16,10 @@ static char* typeAsStr(GitObjectType type)
     if (type == BLOB)
     {
         return "blob";
+    }
+    else if (type == TREE)
+    {
+        return "tree";
     }
     else
     {

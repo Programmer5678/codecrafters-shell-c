@@ -44,3 +44,39 @@ Test(test, blobDecompress, .init = globalSetup)
 }
 
 
+
+Test(test, treeCompress, .init = globalSetup) {
+
+    unsigned char* result;
+    unsigned long resultLength;
+
+    const GitObjectHandler obj = { .type = TREE };
+
+    assert( gitObjectCompress(obj, testHashObject3.content, testHashObject3.contentLength, &result, &resultLength) == ERR_OK );
+
+    assert(
+        resultLength == testHashObject3.contentCompressedLength
+        );
+
+    assert( memcmp(result,testHashObject3.contentCompressed, resultLength ) == 0 );
+}
+
+
+Test(test, treeDecompress, .init = globalSetup)
+{
+    char* result;
+    unsigned long resultLength;
+
+    GitObjectHandler obj = { .type = TREE };
+
+    assert( gitObjectDecompress(obj, testHashObject3.contentCompressed, testHashObject3.contentCompressedLength, &result, &resultLength)
+        == ERR_OK );
+
+    assert(
+        resultLength == testHashObject3.contentLength
+        );
+
+    assert( memcmp(result,testHashObject3.content, resultLength ) == 0 );
+}
+
+
