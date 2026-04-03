@@ -3,7 +3,7 @@
 #include "run_command.h"
 #include "../commands/cat_file/cat_file.h"
 #include "../commands/init/init.h"
-#include "../shared/git_object/create/create_blob_object.h"
+#include "../shared/git_object/create/create_object.h"
 #include "../commands/write_tree/write_tree.h"
 
 ErrorCode assertArgc( int argc , int val){

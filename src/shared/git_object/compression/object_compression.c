@@ -6,12 +6,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
-#include "blob_compression.h"
+#include "object_compression.h"
 #include "../header/blob_header.h"
 
 #include "../../../shared/print_bytes/print_bytes.h"
 #include "compression_error/compression_error.h"
-#include "extract_blob_header/extract_blob_header.h"
+#include "extract_header/extract_header.h"
 
 ErrorCode gitObjectCompress(
     GitObjectHandler obj,

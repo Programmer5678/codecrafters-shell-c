@@ -5,7 +5,7 @@
 #ifndef CODECRAFTERS_GIT_ZLIB_COMPRESSION_H
 #define CODECRAFTERS_GIT_ZLIB_COMPRESSION_H
 
-#include "../blob_compression.h"
+#include "../object_compression.h"
 #include <stdlib.h>
 
 ErrorCode compressed(unsigned char* contents, size_t contentsLength, unsigned char** result, unsigned long* resultLength);

@@ -7,7 +7,7 @@
 #include <zlib.h>
 #include <stdlib.h>
 
-#include "extract_blob_header.h"
+#include "extract_header.h"
 #include "../compression_error/compression_error.h"
 
 

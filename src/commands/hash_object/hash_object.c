@@ -3,7 +3,7 @@
 //
 
 #include "hash_object.h"
-#include "../../shared/git_object/create/create_blob_object.h"
+#include "../../shared/git_object/create/create_object.h"
 
 static void outputHash( StringBuilder* stdoutBuffer, char* hash ){
     *stdoutBuffer = append(*stdoutBuffer, hash);

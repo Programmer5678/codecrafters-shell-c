@@ -2,12 +2,12 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "create_blob_object.h"
+#include "create_object.h"
 #include "../../read_content/read_content.h"
 #include "../../file/file_exists/file_exists.h"
 #include "../../string_builder/string_builder.h"
 #include "../hash/compute_blob_hash.h"
-#include "../compression/blob_compression.h"
+#include "../compression/object_compression.h"
 #include "../compression/zlib_compression/zlib_compression.h"
 #include "../header/blob_header.h"
 

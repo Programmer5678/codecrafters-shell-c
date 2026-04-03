@@ -9,7 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "../../shared/git_object/create/create_blob_object.h"
+#include "../../shared/git_object/create/create_object.h"
 #include "../../shared/git_object/hash/compute_blob_hash.h"
 #include "../../shared/git_object/type_module/git_object_type.h"
 

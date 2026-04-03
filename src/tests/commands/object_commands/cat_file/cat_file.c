@@ -1,7 +1,7 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>   // <--- needed for cr_redirect_stdout(), cr_redirect
 
-#include "../../../../shared/git_object/compression/blob_compression.h"
+#include "../../../../shared/git_object/compression/object_compression.h"
 #include "../../../support/setup/global_setup/global_setup.h"
 #include "../../init/init_setup/init_setup.h"
 #include "create_object_setup/create_object_setup.h"

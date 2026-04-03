@@ -13,7 +13,7 @@
 
 #include "../../../../shared/print_bytes/print_bytes.h"
 #include "../compression_error/compression_error.h"
-#include "../extract_blob_header/extract_blob_header.h"
+#include "../extract_header/extract_header.h"
 // #include "debug_compressed.h"
 
 ErrorCode compressed(unsigned char* contents, size_t contentsLength, unsigned char** result, unsigned long* resultLength)

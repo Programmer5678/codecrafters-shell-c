@@ -5,9 +5,9 @@
 #include <assert.h>
 #include <string.h>
 #include <criterion/criterion.h>
-#include "../../../../../../shared/git_object/compression/zlib_compression/zlib_compression.h"
-#include "../../../../../support/setup/global_setup/global_setup.h"
-#include "../../../../../support/setup/hash_test_case/test_hash_test_case.h"
+#include "../../../../../shared/git_object/compression/zlib_compression/zlib_compression.h"
+#include "../../../../support/setup/global_setup/global_setup.h"
+#include "../../../../support/setup/hash_test_case/test_hash_test_case.h"
 
 Test(test, compress, .init = globalSetup)
 {
