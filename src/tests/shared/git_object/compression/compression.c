@@ -14,9 +14,7 @@ Test(test, blobCompress, .init = globalSetup) {
     unsigned char* result;
     unsigned long resultLength;
 
-    const GitObjectHandler obj = { .type = BLOB };
-
-    assert( gitObjectCompress(obj, testObject.content, testObject.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(testObject.obj, testObject.content, testObject.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
         resultLength == testObject.contentCompressedLength
@@ -31,9 +29,7 @@ Test(test, blobDecompress, .init = globalSetup)
     char* result;
     unsigned long resultLength;
 
-    GitObjectHandler obj = { .type = BLOB };
-
-    assert( gitObjectDecompress(obj, testObject.contentCompressed, testObject.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(testObject.obj, testObject.contentCompressed, testObject.contentCompressedLength, &result, &resultLength)
         == ERR_OK );
 
     assert(
@@ -50,9 +46,7 @@ Test(test, treeCompress, .init = globalSetup) {
     unsigned char* result;
     unsigned long resultLength;
 
-    const GitObjectHandler obj = { .type = TREE };
-
-    assert( gitObjectCompress(obj, testObject3.content, testObject3.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(testObject3.obj, testObject3.content, testObject3.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
         resultLength == testObject3.contentCompressedLength
@@ -67,9 +61,7 @@ Test(test, treeDecompress, .init = globalSetup)
     char* result;
     unsigned long resultLength;
 
-    GitObjectHandler obj = { .type = TREE };
-
-    assert( gitObjectDecompress(obj, testObject3.contentCompressed, testObject3.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(testObject3.obj, testObject3.contentCompressed, testObject3.contentCompressedLength, &result, &resultLength)
         == ERR_OK );
 
     assert(

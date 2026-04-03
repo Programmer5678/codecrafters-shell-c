@@ -65,20 +65,16 @@ Test(test, convertToHexStr, .init = globalSetup) {
 
 Test(test, computeBlobHash, .init = globalSetup) {
 
-    const GitObjectHandler obj = { .type = BLOB};
-
     char hash[41];
-    computeGitObjectHash( obj, testObject.content, testObject.contentLength, hash);
+    computeGitObjectHash( testObject.obj, testObject.content, testObject.contentLength, hash);
     cr_assert_str_eq(hash, testObject.expectedHash);
 
 }
 
 Test(test, computeTreeHash, .init = globalSetup) {
 
-    const GitObjectHandler obj = { .type = TREE};
-
     char hash[41];
-    computeGitObjectHash( obj, testObject3.content, testObject3.contentLength, hash);
+    computeGitObjectHash( testObject3.obj, testObject3.content, testObject3.contentLength, hash);
     cr_assert_str_eq(hash, testObject3.expectedHash);
 
 }
