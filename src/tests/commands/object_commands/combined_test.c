@@ -6,7 +6,7 @@
 #include "../../../run_command/run_command.h"           // for runCommand()  // need to include this
 #include "../init/init_setup/init_setup.h"        // for gitInitSetup() // need to include this
 #include "../../support/setup/create_file_setup/create_file_setup.h"     // for writeFileSetup() // need to include this
-#include "../../support/setup/hash_test_case/test_hash_test_case.h"     // for testHashObject // need to include this or define struct
+#include "../../support/setup/object_test_case/test_object_test_case.h"     // for testObject // need to include this or define struct
 #include "../../support/setup/global_setup/global_setup.h"
 
 static void runGitInit() {
@@ -24,21 +24,21 @@ static void runHashNewFile(unsigned char* content, size_t contentLength){
     free((void*)file);
 }
 
-static void assertStdoutMatchFileContent( StringBuilder catStdout, HashTestCase testHashObject){
-    cr_assert( memcmp( data(catStdout), testHashObject.content, testHashObject.contentLength) == 0 );
+static void assertStdoutMatchFileContent( StringBuilder catStdout, ObjectTestCase testObject){
+    cr_assert( memcmp( data(catStdout), testObject.content, testObject.contentLength) == 0 );
 }
 
 Test(test, combinedHashCat, .init = globalSetup) {
 
     runGitInit();
-    runHashNewFile( testHashObject.content, testHashObject.contentLength );
+    runHashNewFile( testObject.content, testObject.contentLength );
 
     StringBuilder catStdout = emptyStringBuilder();
 
-    const char* catCommand[] = {"git", "cat-file", "-p", testHashObject.expectedHash };
+    const char* catCommand[] = {"git", "cat-file", "-p", testObject.expectedHash };
     runCommand(4, catCommand, &catStdout );
     
-    assertStdoutMatchFileContent(catStdout, testHashObject);
+    assertStdoutMatchFileContent(catStdout, testObject);
 
     freeStringBuilder(catStdout);
 

@@ -15,8 +15,8 @@
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
-#include "../../../support/setup/hash_test_case/hash_test_case.h"
-#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
+#include "../../../support/setup/object_test_case/object_test_case.h"
+#include "../../../support/setup/object_test_case/test_object_test_case.h"
 #include "../../../../shared/git_object/create/create_object.h"
 #include "../../../support/setup/global_setup/global_setup.h" 
 
@@ -28,14 +28,14 @@ static void runGitInit(){
 
 }
 
-static void assertStdoutMatchesHash( StringBuilder hashObjectStdout , HashTestCase object ){
+static void assertStdoutMatchesHash( StringBuilder hashObjectStdout , ObjectTestCase object ){
     char expectedOut[42];  // 40 hex chars + 1 newline + 1 null
     snprintf(expectedOut, sizeof(expectedOut), "%s\n", object.expectedHash);
     cr_assert_str_eq( data(hashObjectStdout), expectedOut, "Recived '%s' but expected '%s'", 
                         data(hashObjectStdout), expectedOut );
 }
 
-static void assertGitObject( HashTestCase object ){
+static void assertGitObject( ObjectTestCase object ){
 
     char* objPath = malloc( strlen(".git/objects/") + 2 + 1 + 38 + 1);
     sprintf( objPath, ".git/objects/%.2s/%.38s", object.expectedHash, object.expectedHash+2);
@@ -51,7 +51,7 @@ static void assertGitObject( HashTestCase object ){
 
 Test(test, hashObject, .init = globalSetup) {
 
-    char* file = writeFileSetup( testHashObject.content, testHashObject.contentLength );
+    char* file = writeFileSetup( testObject.content, testObject.contentLength );
 
     runGitInit();
 
@@ -62,11 +62,11 @@ Test(test, hashObject, .init = globalSetup) {
     free((void*)file);
 
     assertRunCommandSuccessful(result);
-    assertStdoutMatchesHash( hashObjectStdout , testHashObject);
+    assertStdoutMatchesHash( hashObjectStdout , testObject);
 
     freeStringBuilder(hashObjectStdout);
 
-    assertGitObject( testHashObject );
+    assertGitObject( testObject );
     
 
 } 
@@ -96,7 +96,7 @@ Test(test, hashObjectTwice, .init = globalSetup) {
 
     runGitInit();
 
-    char* file = writeFileSetup( testHashObject.content, testHashObject.contentLength );
+    char* file = writeFileSetup( testObject.content, testObject.contentLength );
     runHashObject((const char*)file);
     int secondRunResult = runHashObject((const char*)file);
     assertRunCommandSuccessful( secondRunResult );

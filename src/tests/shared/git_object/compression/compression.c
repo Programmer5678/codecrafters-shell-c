@@ -6,7 +6,7 @@
 #include "../../../../shared/git_object/compression/object_compression.h"
 #include "../../../../shared/git_object/handler_module/git_object_handler.h"
 #include "../../../../shared/git_object/type_module/git_object_type.h"
-#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
+#include "../../../support/setup/object_test_case/test_object_test_case.h"
 
 
 Test(test, blobCompress, .init = globalSetup) {
@@ -16,13 +16,13 @@ Test(test, blobCompress, .init = globalSetup) {
 
     const GitObjectHandler obj = { .type = BLOB };
 
-    assert( gitObjectCompress(obj, testHashObject.content, testHashObject.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(obj, testObject.content, testObject.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
-        resultLength == testHashObject.contentCompressedLength
+        resultLength == testObject.contentCompressedLength
         );
 
-    assert( memcmp(result,testHashObject.contentCompressed, resultLength ) == 0 );
+    assert( memcmp(result,testObject.contentCompressed, resultLength ) == 0 );
 }
 
 
@@ -33,14 +33,14 @@ Test(test, blobDecompress, .init = globalSetup)
 
     GitObjectHandler obj = { .type = BLOB };
 
-    assert( gitObjectDecompress(obj, testHashObject.contentCompressed, testHashObject.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(obj, testObject.contentCompressed, testObject.contentCompressedLength, &result, &resultLength)
         == ERR_OK );
 
     assert(
-        resultLength == testHashObject.contentLength
+        resultLength == testObject.contentLength
         );
 
-    assert( memcmp(result,testHashObject.content, resultLength ) == 0 );
+    assert( memcmp(result,testObject.content, resultLength ) == 0 );
 }
 
 
@@ -52,13 +52,13 @@ Test(test, treeCompress, .init = globalSetup) {
 
     const GitObjectHandler obj = { .type = TREE };
 
-    assert( gitObjectCompress(obj, testHashObject3.content, testHashObject3.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(obj, testObject3.content, testObject3.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
-        resultLength == testHashObject3.contentCompressedLength
+        resultLength == testObject3.contentCompressedLength
         );
 
-    assert( memcmp(result,testHashObject3.contentCompressed, resultLength ) == 0 );
+    assert( memcmp(result,testObject3.contentCompressed, resultLength ) == 0 );
 }
 
 
@@ -69,14 +69,14 @@ Test(test, treeDecompress, .init = globalSetup)
 
     GitObjectHandler obj = { .type = TREE };
 
-    assert( gitObjectDecompress(obj, testHashObject3.contentCompressed, testHashObject3.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(obj, testObject3.contentCompressed, testObject3.contentCompressedLength, &result, &resultLength)
         == ERR_OK );
 
     assert(
-        resultLength == testHashObject3.contentLength
+        resultLength == testObject3.contentLength
         );
 
-    assert( memcmp(result,testHashObject3.content, resultLength ) == 0 );
+    assert( memcmp(result,testObject3.content, resultLength ) == 0 );
 }
 
 

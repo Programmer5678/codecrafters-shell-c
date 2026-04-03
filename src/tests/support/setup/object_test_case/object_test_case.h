@@ -13,6 +13,6 @@ typedef struct {
 
     char expectedHash[41];
 
-} HashTestCase;
+} ObjectTestCase;
 
 #endif

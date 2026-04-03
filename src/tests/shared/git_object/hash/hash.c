@@ -1,6 +1,6 @@
 #include <criterion/criterion.h>
 #include "../../../support/setup/global_setup/global_setup.h"
-#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
+#include "../../../support/setup/object_test_case/test_object_test_case.h"
 #include "../../../../shared/git_object/hash/compute_hash.h"
 #include "../../../../shared/git_object/header/header.h"
 
@@ -68,8 +68,8 @@ Test(test, computeBlobHash, .init = globalSetup) {
     const GitObjectHandler obj = { .type = BLOB};
 
     char hash[41];
-    computeGitObjectHash( obj, testHashObject.content, testHashObject.contentLength, hash);
-    cr_assert_str_eq(hash, testHashObject.expectedHash);
+    computeGitObjectHash( obj, testObject.content, testObject.contentLength, hash);
+    cr_assert_str_eq(hash, testObject.expectedHash);
 
 }
 
@@ -78,7 +78,7 @@ Test(test, computeTreeHash, .init = globalSetup) {
     const GitObjectHandler obj = { .type = TREE};
 
     char hash[41];
-    computeGitObjectHash( obj, testHashObject3.content, testHashObject3.contentLength, hash);
-    cr_assert_str_eq(hash, testHashObject3.expectedHash);
+    computeGitObjectHash( obj, testObject3.content, testObject3.contentLength, hash);
+    cr_assert_str_eq(hash, testObject3.expectedHash);
 
 }

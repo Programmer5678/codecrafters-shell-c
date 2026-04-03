@@ -5,7 +5,7 @@
 #include "../../../support/setup/global_setup/global_setup.h"
 #include "../../init/init_setup/init_setup.h"
 #include "create_object_setup/create_object_setup.h"
-#include "../../../support/setup/hash_test_case/test_hash_test_case.h"
+#include "../../../support/setup/object_test_case/test_object_test_case.h"
 #include "../../../support/assert_run_command/assert_run_command.h"
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
@@ -15,7 +15,7 @@
 static void assertContentExpected(
     const char* actual,
     size_t actualLen,
-    const HashTestCase* tc)
+    const ObjectTestCase* tc)
 {
     cr_assert_eq(actualLen, tc->contentCompressedLength);
     cr_assert(memcmp(actual, tc->contentCompressed, actualLen) == 0);
@@ -39,11 +39,11 @@ Test(test, catFile, .init = globalSetup)
     gitInitSetup(&ignore);
     freeStringBuilder(ignore);
 
-    char* objectFilePath = createObjectSetup(testHashObject2);
+    char* objectFilePath = createObjectSetup(testObject2);
 
     StringBuilder catFileStdout = emptyStringBuilder();
 
-    const char* command[] = {"git", "cat-file", "-p", testHashObject2.expectedHash};
+    const char* command[] = {"git", "cat-file", "-p", testObject2.expectedHash};
     int result = runCommand(4, command, &catFileStdout);
 
     assertRunCommandSuccessful(result);
@@ -58,7 +58,7 @@ Test(test, catFile, .init = globalSetup)
     assertContentExpected(
         compressedContents,
         compressedContentsLength,
-        &testHashObject2);
+        &testObject2);
 
     const GitObjectHandler obj = { .type = BLOB };
 

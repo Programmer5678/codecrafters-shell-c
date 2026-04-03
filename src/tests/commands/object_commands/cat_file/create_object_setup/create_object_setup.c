@@ -6,7 +6,7 @@
 #include <stdlib.h>     // sometimes needed for strdup on some systems
 #include "create_object_setup.h"
 
-char* createObjectSetup (HashTestCase obj) {
+char* createObjectSetup (ObjectTestCase obj) {
 
     char objectDirPath[256];
     snprintf(objectDirPath, sizeof(objectDirPath), ".git/objects/%.2s", obj.expectedHash);

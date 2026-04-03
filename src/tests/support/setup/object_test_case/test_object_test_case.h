@@ -1,7 +1,7 @@
 #ifndef TEST_HASH_TEST_CASE_H
 #define TEST_HASH_TEST_CASE_H
 
-#include "hash_test_case.h"
+#include "object_test_case.h"
 
 static unsigned char content3[] = {
     0x5a, 0x21, 0x7c, 0x03, 0xa9, 0x4e, 0x11, 0x6b, 0x92, 0x3f,
@@ -43,7 +43,7 @@ static unsigned char contentCompressed3[] = {
     0x61, 0x27, 0xb1
 };
 
-static const HashTestCase testHashObject = {
+static const ObjectTestCase testObject = {
     .content = content3,
     .contentLength = sizeof(content3),
 
@@ -72,7 +72,7 @@ static unsigned char contentCompressed32[] = {
     0xcd, 0xc9, 0xc9, 0x57, 0xe4, 0x02, 0x00, 0x21, 0x3a, 0x04, 0x16
 };
 
-static const HashTestCase testHashObject2 = {
+static const ObjectTestCase testObject2 = {
     .content = content32,
     .contentLength = sizeof(content32),
 
@@ -119,7 +119,7 @@ static unsigned char contentCompressed33[] = {
 };
 
 
-static const HashTestCase testHashObject3 = {
+static const ObjectTestCase testObject3 = {
     .content = content33,
     .contentLength = sizeof(content33),
 
