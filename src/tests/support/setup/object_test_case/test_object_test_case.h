@@ -44,6 +44,9 @@ static unsigned char contentCompressed3[] = {
 };
 
 static const ObjectTestCase testObject = {
+
+    .obj = {.type = BLOB},
+
     .content = content3,
     .contentLength = sizeof(content3),
 
@@ -73,6 +76,9 @@ static unsigned char contentCompressed32[] = {
 };
 
 static const ObjectTestCase testObject2 = {
+
+    .obj = {.type = BLOB},
+
     .content = content32,
     .contentLength = sizeof(content32),
 
@@ -120,6 +126,9 @@ static unsigned char contentCompressed33[] = {
 
 
 static const ObjectTestCase testObject3 = {
+
+    .obj = {.type = TREE},
+
     .content = content33,
     .contentLength = sizeof(content33),
 
