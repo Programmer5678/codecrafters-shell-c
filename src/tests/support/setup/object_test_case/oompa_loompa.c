@@ -7,22 +7,11 @@
 
 Test(test, tempTest)
 {
-    ObjectTestCase testObjectDup;
-    createObjectTestCase(
-        testObject.obj,
-        testObject.content,
-        testObject.contentLength,
-        testObject.contentWithHeader,
-        testObject.contentWithHeaderLength,
-        testObject.contentCompressed,
-        testObject.contentCompressedLength,
-        testObject.expectedHash,
-        &testObjectDup
-        );
 
-    equalsObjectTestCase(testObject, testObjectDup);
-    
-    
+    Fixtures* f = malloc(sizeof(Fixtures));
+    testObjectOps.setup(f);
+
+    equalsObjectTestCase(ttestObject, f->testObject);
     
     ObjectTestCase testObject2Dup;
     createObjectTestCase(
@@ -54,3 +43,6 @@ Test(test, tempTest)
 
     equalsObjectTestCase(testObject3, testObject3Dup);
 }
+
+
+

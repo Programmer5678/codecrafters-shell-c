@@ -2,6 +2,7 @@
 #define TEST_HASH_TEST_CASE_H
 
 #include "object_test_case.h"
+#include "fixture.h"
 
 static unsigned char content3[] = {
     0x5a, 0x21, 0x7c, 0x03, 0xa9, 0x4e, 0x11, 0x6b, 0x92, 0x3f,
@@ -43,7 +44,7 @@ static unsigned char contentCompressed3[] = {
     0x61, 0x27, 0xb1
 };
 
-static const ObjectTestCase testObject = {
+static const ObjectTestCase ttestObject = {
 
     .obj = {.type = BLOB},
 
@@ -59,6 +60,21 @@ static const ObjectTestCase testObject = {
     .expectedHash = "e80197bd3e5fd8d008837ee106247ef5eccf369f"
 
 };
+
+extern const FixtureOps testObjectOps;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -142,6 +158,10 @@ static const ObjectTestCase testObject3 = {
     .expectedHash = "b75f44edbd9252c32bf9faa0c1257ffb3b126c24"
 
 };
+
+
+
+
 
 
 #endif

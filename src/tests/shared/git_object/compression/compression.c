@@ -11,32 +11,41 @@
 
 Test(test, blobCompress, .init = globalSetup) {
 
+    Fixtures* f = malloc(sizeof(Fixtures));
+    testObjectOps.setup(f);
+
     unsigned char* result;
     unsigned long resultLength;
 
-    assert( gitObjectCompress(testObject.obj, testObject.content, testObject.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(f->testObject.obj, f->testObject.content, f->testObject.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
-        resultLength == testObject.contentCompressedLength
+        resultLength == f->testObject.contentCompressedLength
         );
 
-    assert( memcmp(result,testObject.contentCompressed, resultLength ) == 0 );
+    assert( memcmp(result,f->testObject.contentCompressed, resultLength ) == 0 );
 }
 
 
 Test(test, blobDecompress, .init = globalSetup)
 {
-    char* result;
+
+    Fixtures* f = malloc(sizeof(Fixtures));
+    testObjectOps.setup(f);
+
+
+    unsigned char* result;
     unsigned long resultLength;
 
-    assert( gitObjectDecompress(testObject.obj, testObject.contentCompressed, testObject.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(f->testObject.obj, f->testObject.contentCompressed, f->testObject.contentCompressedLength,
+        &result, &resultLength)
         == ERR_OK );
 
     assert(
-        resultLength == testObject.contentLength
+        resultLength == f->testObject.contentLength
         );
 
-    assert( memcmp(result,testObject.content, resultLength ) == 0 );
+    assert( memcmp(result,f->testObject.content, resultLength ) == 0 );
 }
 
 

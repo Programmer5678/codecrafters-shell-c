@@ -65,9 +65,12 @@ Test(test, convertToHexStr, .init = globalSetup) {
 
 Test(test, computeBlobHash, .init = globalSetup) {
 
+    Fixtures* f = malloc(sizeof(Fixtures));
+    testObjectOps.setup(f);
+
     char hash[41];
-    computeGitObjectHash( testObject.obj, testObject.content, testObject.contentLength, hash);
-    cr_assert_str_eq(hash, testObject.expectedHash);
+    computeGitObjectHash( f->testObject.obj, f->testObject.content, f->testObject.contentLength, hash);
+    cr_assert_str_eq(hash, f->testObject.expectedHash);
 
 }
 

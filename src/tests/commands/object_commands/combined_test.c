@@ -8,6 +8,7 @@
 #include "../../support/setup/create_file_setup/create_file_setup.h"     // for writeFileSetup() // need to include this
 #include "../../support/setup/object_test_case/test_object_test_case.h"     // for testObject // need to include this or define struct
 #include "../../support/setup/global_setup/global_setup.h"
+#include "../../support/setup/object_test_case/test_object_test_case.h"
 
 static void runGitInit() {
     StringBuilder ignored = emptyStringBuilder();
@@ -30,15 +31,18 @@ static void assertStdoutMatchFileContent( StringBuilder catStdout, ObjectTestCas
 
 Test(test, combinedHashCat, .init = globalSetup) {
 
+    Fixtures* f = malloc(sizeof(Fixtures));
+    testObjectOps.setup(f);
+
     runGitInit();
-    runHashNewFile( testObject.content, testObject.contentLength );
+    runHashNewFile( f->testObject.content, f->testObject.contentLength );
 
     StringBuilder catStdout = emptyStringBuilder();
 
-    const char* catCommand[] = {"git", "cat-file", "-p", testObject.expectedHash };
+    const char* catCommand[] = {"git", "cat-file", "-p", f->testObject.expectedHash };
     runCommand(4, catCommand, &catStdout );
     
-    assertStdoutMatchFileContent(catStdout, testObject);
+    assertStdoutMatchFileContent(catStdout, f->testObject);
 
     freeStringBuilder(catStdout);
 
