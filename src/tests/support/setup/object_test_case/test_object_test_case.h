@@ -63,6 +63,7 @@ static const ObjectTestCase testObject = {
 
 
 
+
 static unsigned char content32[] = {'H', 'e', 'l', 'l', 'o', '!', '\n'};
 
 static unsigned char contentWithHeader32[] = {
