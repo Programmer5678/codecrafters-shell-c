@@ -14,49 +14,58 @@ ErrorCode createObjectTestCase(
     const unsigned char* contentWithHeader, size_t contentWithHeaderLength,
     const unsigned char* contentCompressed, size_t contentCompressedLength,
     const char* expectedHash,
-    ObjectTestCase** result
+    ObjectTestCase* result
 )
 {
-    if (!content || !contentWithHeader || !contentCompressed || !expectedHash || !result) {
+    if (!content || !contentWithHeader || !contentCompressed || !expectedHash || !result)
+    {
         return ERR_FAIL;
     }
 
-    if (strlen(expectedHash) != 40) {
+    if (strlen(expectedHash) != 40)
+    {
         return ERR_FAIL;
     }
 
-    *result = malloc(sizeof(ObjectTestCase));
-    if (!*result) return ERR_FAIL;
+    result->obj = obj;
 
-    (*result)->obj = obj;
+    result->contentLength = contentLength;
+    result->content = malloc(contentLength);
+    if (!result->content) goto fail;
+    memcpy(result->content, content, contentLength);
 
-    (*result)->contentLength = contentLength;
-    (*result)->content = malloc(contentLength);
-    if (!(*result)->content) goto fail;
-    memcpy((*result)->content, content, contentLength);
+    result->contentWithHeaderLength = contentWithHeaderLength;
+    result->contentWithHeader = malloc(contentWithHeaderLength);
+    if (!result->contentWithHeader) goto fail;
+    memcpy(result->contentWithHeader, contentWithHeader, contentWithHeaderLength);
 
-    (*result)->contentWithHeaderLength = contentWithHeaderLength;
-    (*result)->contentWithHeader = malloc(contentWithHeaderLength);
-    if (!(*result)->contentWithHeader) goto fail;
-    memcpy((*result)->contentWithHeader, contentWithHeader, contentWithHeaderLength);
-
-    (*result)->contentCompressedLength = contentCompressedLength;
-    (*result)->contentCompressed = malloc(contentCompressedLength);
-    if (!(*result)->contentCompressed) goto fail;
-    memcpy((*result)->contentCompressed, contentCompressed, contentCompressedLength);
+    result->contentCompressedLength = contentCompressedLength;
+    result->contentCompressed = malloc(contentCompressedLength);
+    if (!result->contentCompressed) goto fail;
+    memcpy(result->contentCompressed, contentCompressed, contentCompressedLength);
 
     // Copy expected hash
-    memcpy((*result)->expectedHash, expectedHash, 40);
-    (*result)->expectedHash[40] = '\0';
+    memcpy(result->expectedHash, expectedHash, 40);
+    result->expectedHash[40] = '\0';
 
     return ERR_OK;
 
-    fail:
-        if ((*result)->content) free((*result)->content);
-        if ((*result)->contentWithHeader) free((*result)->contentWithHeader);
-        if ((*result)->contentCompressed) free((*result)->contentCompressed);
-        free(*result);
-        *result = NULL;
+fail:
+    if (result->content) free(result->content);
+    if (result->contentWithHeader) free(result->contentWithHeader);
+    if (result->contentCompressed) free(result->contentCompressed);
 
     return ERR_FAIL;
+}
+
+bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2)
+{
+    return equalsGitObjectHandler(t1.obj, t2.obj)
+        && t1.contentLength == t2.contentLength
+        && memcmp(t1.content, t2.content, t1.contentLength) == 0
+        && t1.contentWithHeaderLength == t2.contentWithHeaderLength
+        && memcmp(t1.contentWithHeader, t2.contentWithHeader, t1.contentWithHeaderLength) == 0
+        && t1.contentCompressedLength == t2.contentCompressedLength
+        && memcmp(t1.contentCompressed, t2.contentCompressed, t1.contentCompressedLength) == 0
+        && strcmp(t1.expectedHash , t2.expectedHash) == 0;
 }

@@ -12,4 +12,6 @@ typedef struct
     GitObjectType type;
 } GitObjectHandler;
 
+bool equalsGitObjectHandler( GitObjectHandler o1, GitObjectHandler o2 );
+
 #endif //CODECRAFTERS_GIT_GIT_OBJECT_HANDLER_H

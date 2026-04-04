@@ -29,7 +29,9 @@ ErrorCode createObjectTestCase(
     const unsigned char* contentWithHeader, size_t contentWithHeaderLength,
     const unsigned char* contentCompressed, size_t contentCompressedLength,
     const char* expectedHash,
-    ObjectTestCase** result
+    ObjectTestCase* result
 );
+
+bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2);
 
 #endif
