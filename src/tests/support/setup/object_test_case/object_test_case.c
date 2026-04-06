@@ -4,10 +4,27 @@
 
 #include "object_test_case.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <criterion/internal/assert.h>
 
+
+bool validateCompressionMethod(const unsigned char* contentCompressed, size_t contentCompressedLength, ErrorCode* value)
+{
+    if ( contentCompressedLength > 2
+        && contentCompressed[0] == 0x78
+        && contentCompressed[1] == 0x01  )
+    {
+        fprintf(stderr,
+                "Content starts with 0x78 0x01. 0x01 is no compression and is often used by git "
+                "when it deems compression not worthwhile. replace 0x01 in test case manually with 0x9c(default compression)."
+                "This is what we get when calling c zlib funcs." );
+        *value = ERR_FAIL;
+        return true;
+    }
+    return false;
+}
 
 ErrorCode createObjectTestCase(
     GitObjectHandler obj,
@@ -18,10 +35,15 @@ ErrorCode createObjectTestCase(
     ObjectTestCase* result
 )
 {
+
+
     if (!content || !contentWithHeader || !contentCompressed || !expectedHash || !result)
     {
         return ERR_FAIL;
     }
+
+    ErrorCode value;
+    if (validateCompressionMethod(contentCompressed, contentCompressedLength, &value)) return value;
 
     if (strlen(expectedHash) != 40)
     {
