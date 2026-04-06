@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <criterion/internal/assert.h>
-
+#include "../../../../shared/git_object/header/header.h"
 
 ErrorCode validateCompressionMethod(const unsigned char* contentCompressed, size_t contentCompressedLength)
 {
@@ -97,3 +97,12 @@ void freeObjectTestCase(ObjectTestCase t)
     free(t.contentWithHeader);
     free(t.contentCompressed);
 }
+
+
+void getContentWithHeader(ObjectTestCase t, unsigned char** result,
+                   size_t* resultLen )
+{
+    addHeader(t.content, t.contentLength,  result, resultLen,
+        typeAsStr(t.obj.type) );
+}
+

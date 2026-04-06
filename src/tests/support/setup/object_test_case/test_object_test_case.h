@@ -161,7 +161,4 @@ static const ObjectTestCase testObject3 = {
 
 
 
-
-
-
 #endif

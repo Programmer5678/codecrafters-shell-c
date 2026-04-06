@@ -36,4 +36,8 @@ bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2);
 
 void freeObjectTestCase(ObjectTestCase t);
 
+void getContentWithHeader(ObjectTestCase t, unsigned char** result,
+                   size_t* resultLen );
+
+
 #endif

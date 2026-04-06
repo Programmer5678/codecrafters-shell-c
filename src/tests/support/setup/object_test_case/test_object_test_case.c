@@ -4,8 +4,8 @@
 
 #include "test_object_test_case.h"
 
+#include <stdio.h>
 #include <criterion/assert.h>
-
 
 
 static void setupTestObjectFixture(Fixtures* fix_s)
@@ -35,3 +35,11 @@ const FixtureOps testObjectOps = {
     .setup = setupTestObjectFixture,
     .clean = cleanTestObjectFixture
 };
+
+
+
+
+
+
+
+

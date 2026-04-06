@@ -51,4 +51,23 @@ Test(test, tempTest, .init=setupTempTest, .fini=cleanTempTest)
 }
 
 
+static void setupTempTest2(){
+    testObjectOps.setup(&fixtures);
+}
+
+static void cleanTempTest2(){
+    testObjectOps.clean(&fixtures);
+}
+
+
+Test(test, tempTest2, .init = setupTempTest2, .fini = cleanTempTest2)
+{
+    unsigned char* shouldBeContentWithHeader;
+    size_t shouldBeContentWithHeaderLength;
+    getContentWithHeader( fixtures.testObject, &shouldBeContentWithHeader, &shouldBeContentWithHeaderLength );
+
+    cr_assert_eq( fixtures.testObject.contentWithHeaderLength, shouldBeContentWithHeaderLength);
+    cr_assert_arr_eq( fixtures.testObject.contentWithHeader, shouldBeContentWithHeader, shouldBeContentWithHeaderLength);
+
+}
 
