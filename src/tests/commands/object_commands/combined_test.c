@@ -37,7 +37,12 @@ static void setupCombinedHashCat(){
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, combinedHashCat, .init = setupCombinedHashCat) {
+static void cleanCombinedHashCat(){
+    testObjectOps.clean(&fixtures);
+}
+
+Test(test, combinedHashCat, .init = setupCombinedHashCat,
+    .fini = cleanCombinedHashCat ) {
 
     runGitInit();
     runHashNewFile( fixtures.testObject.content, fixtures.testObject.contentLength );

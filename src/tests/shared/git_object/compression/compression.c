@@ -14,7 +14,14 @@ static void setupBlobCompress(){
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, blobCompress, .init = setupBlobCompress) {
+static void cleanBlobCompress()
+{
+    testObjectOps.clean(&fixtures);
+}
+
+Test(test, blobCompress, .init = setupBlobCompress
+    , .fini=cleanBlobCompress
+    ) {
 
     unsigned char* result;
     unsigned long resultLength;
@@ -35,9 +42,12 @@ static void setupBlobDecompress(){
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, blobDecompress, .init = setupBlobDecompress)
-{
+static void cleanBlobDecompress(){
+    testObjectOps.clean(&fixtures);
+}
 
+Test(test, blobDecompress, .init = setupBlobDecompress, .fini = cleanBlobDecompress)
+{
 
     unsigned char* result;
     unsigned long resultLength;

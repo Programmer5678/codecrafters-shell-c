@@ -10,7 +10,12 @@ static void setupTempTest(){
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, tempTest, .init=setupTempTest)
+static void cleanTempTest(){
+    testObjectOps.clean(&fixtures);
+}
+
+
+Test(test, tempTest, .init=setupTempTest, .fini=cleanTempTest)
 {
     equalsObjectTestCase(ttestObject, fixtures.testObject);
     

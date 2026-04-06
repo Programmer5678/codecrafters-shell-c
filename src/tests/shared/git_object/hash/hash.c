@@ -71,7 +71,12 @@ static void setupComputeBlobHash(){
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, computeBlobHash, .init = setupComputeBlobHash) {
+static void cleanComputeBlobHash(){
+    testObjectOps.clean(&fixtures);
+}
+
+Test(test, computeBlobHash,
+    .init = setupComputeBlobHash, .fini = cleanComputeBlobHash) {
 
     char hash[41];
     computeGitObjectHash( fixtures.testObject.obj, fixtures.testObject.content, fixtures.testObject.contentLength, hash);

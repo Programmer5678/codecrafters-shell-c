@@ -7,25 +7,8 @@
 #include <criterion/assert.h>
 
 
-//
-// ErrorCode setToTestObject(ObjectTestCase* t)
-// {
-//     CHECK(createObjectTestCase(
-//         ttestObject.obj,
-//         ttestObject.content,
-//         ttestObject.contentLength,
-//         ttestObject.contentWithHeader,
-//         ttestObject.contentWithHeaderLength,
-//         ttestObject.contentCompressed,
-//         ttestObject.contentCompressedLength,
-//         ttestObject.expectedHash,
-//         t
-//     ));
-//
-//     return ERR_OK;
-// }
 
-static void setupTestObjectFixture(Fixtures* f)
+static void setupTestObjectFixture(Fixtures* fix_s)
 {
     cr_assert_eq(
         createObjectTestCase(
@@ -37,17 +20,15 @@ static void setupTestObjectFixture(Fixtures* f)
             ttestObject.contentCompressed,
             ttestObject.contentCompressedLength,
             ttestObject.expectedHash,
-            &fixtures.testObject),
+            &fix_s->testObject),
         ERR_OK
     );
 
-    cr_assert_str_eq(fixtures.testObject.expectedHash, "e80197bd3e5fd8d008837ee106247ef5eccf369f", "failed unexpected");
-
 }
 
-static void cleanTestObjectFixture(Fixtures* f)
+static void cleanTestObjectFixture(Fixtures* fix_s)
 {
-
+    freeObjectTestCase(fix_s->testObject);
 }
 
 const FixtureOps testObjectOps = {

@@ -55,7 +55,12 @@ static void setupHashObject()
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, hashObject, .init = setupHashObject ) {
+static void cleanHashObject()
+{
+    testObjectOps.clean(&fixtures);
+}
+
+Test(test, hashObject, .init = setupHashObject, .fini = cleanHashObject ) {
 
     char* file = writeFileSetup( fixtures.testObject.content, fixtures.testObject.contentLength );
 
@@ -108,7 +113,13 @@ static void hashObjectTwiceSetup()
     testObjectOps.setup(&fixtures);
 }
 
-Test(test, hashObjectTwice, .init = hashObjectTwiceSetup) {
+static void hashObjectTwiceClean()
+{
+    testObjectOps.clean(&fixtures);
+}
+
+
+Test(test, hashObjectTwice, .init = hashObjectTwiceSetup, .fini=hashObjectTwiceClean) {
 
     runGitInit();
 

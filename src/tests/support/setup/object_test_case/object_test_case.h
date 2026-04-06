@@ -34,4 +34,6 @@ ErrorCode createObjectTestCase(
 
 bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2);
 
+void freeObjectTestCase(ObjectTestCase t);
+
 #endif

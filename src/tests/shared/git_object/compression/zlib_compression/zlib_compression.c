@@ -15,8 +15,13 @@ static void setupCompress(){
     testObjectOps.setup(&fixtures);
 }
 
+static void cleanCompress(){
+    testObjectOps.clean(&fixtures);
+}
+
 Test(test, compress
     , .init = setupCompress
+    , .fini = cleanCompress
     )
 {
 
@@ -40,8 +45,11 @@ static void setupDecompress(){
     testObjectOps.setup(&fixtures);
 }
 
+static void cleanDecompress(){
+    testObjectOps.clean(&fixtures);
+}
 
-Test(test, decompress, .init = setupDecompress) {
+Test(test, decompress, .init = setupDecompress, .fini=cleanDecompress) {
 
     Fixtures* f = malloc(sizeof(Fixtures));
     testObjectOps.setup(f);

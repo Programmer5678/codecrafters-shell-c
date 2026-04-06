@@ -49,8 +49,6 @@ ErrorCode createObjectTestCase(
     memcpy(result->expectedHash, expectedHash, 40);
     result->expectedHash[40] = '\0';
 
-
-
     return ERR_OK;
 
 fail:
@@ -71,4 +69,12 @@ bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2)
         && t1.contentCompressedLength == t2.contentCompressedLength
         && memcmp(t1.contentCompressed, t2.contentCompressed, t1.contentCompressedLength) == 0
         && strcmp(t1.expectedHash , t2.expectedHash) == 0;
+}
+
+
+void freeObjectTestCase(ObjectTestCase t)
+{
+    free(t.content);
+    free(t.contentWithHeader);
+    free(t.contentCompressed);
 }
