@@ -10,7 +10,7 @@
 #include <criterion/internal/assert.h>
 
 
-bool validateCompressionMethod(const unsigned char* contentCompressed, size_t contentCompressedLength, ErrorCode* value)
+ErrorCode validateCompressionMethod(const unsigned char* contentCompressed, size_t contentCompressedLength)
 {
     if ( contentCompressedLength > 2
         && contentCompressed[0] == 0x78
@@ -20,10 +20,9 @@ bool validateCompressionMethod(const unsigned char* contentCompressed, size_t co
                 "Content starts with 0x78 0x01. 0x01 is no compression and is often used by git "
                 "when it deems compression not worthwhile. replace 0x01 in test case manually with 0x9c(default compression)."
                 "This is what we get when calling c zlib funcs." );
-        *value = ERR_FAIL;
-        return true;
+        return ERR_FAIL;
     }
-    return false;
+    return ERR_OK;
 }
 
 ErrorCode createObjectTestCase(
@@ -36,14 +35,12 @@ ErrorCode createObjectTestCase(
 )
 {
 
-
     if (!content || !contentWithHeader || !contentCompressed || !expectedHash || !result)
     {
         return ERR_FAIL;
     }
 
-    ErrorCode value;
-    if (validateCompressionMethod(contentCompressed, contentCompressedLength, &value)) return value;
+    CHECK (validateCompressionMethod(contentCompressed, contentCompressedLength));
 
     if (strlen(expectedHash) != 40)
     {
