@@ -92,7 +92,7 @@ static unsigned char contentCompressed32[] = {
     0xcd, 0xc9, 0xc9, 0x57, 0xe4, 0x02, 0x00, 0x21, 0x3a, 0x04, 0x16
 };
 
-static const ObjectTestCase testObject2 = {
+static const ObjectTestCase ttestObject2 = {
 
     .obj = {.type = BLOB},
 
@@ -108,6 +108,8 @@ static const ObjectTestCase testObject2 = {
     .expectedHash = "10ddd6d257e01349d514541981aeecea6b2e741d"
 
 };
+
+extern const FixtureOps testObject2Ops;
 
 //catFile test / combinded test ill do with a string only version.
 // But i still need to fit the HashTestCase struct.
@@ -142,7 +144,7 @@ static unsigned char contentCompressed33[] = {
 };
 
 
-static const ObjectTestCase testObject3 = {
+static const ObjectTestCase ttestObject3 = {
 
     .obj = {.type = TREE},
 
@@ -158,6 +160,8 @@ static const ObjectTestCase testObject3 = {
     .expectedHash = "b75f44edbd9252c32bf9faa0c1257ffb3b126c24"
 
 };
+
+extern const FixtureOps testObject3Ops;
 
 
 

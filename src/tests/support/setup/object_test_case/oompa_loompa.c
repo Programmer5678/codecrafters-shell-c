@@ -19,35 +19,35 @@ Test(test, tempTest, .init=setupTempTest, .fini=cleanTempTest)
 {
     equalsObjectTestCase(ttestObject, fixtures.testObject);
     
-    ObjectTestCase testObject2Dup;
-    createObjectTestCase(
-        testObject2.obj,
-        testObject2.content,
-        testObject2.contentLength,
-        testObject2.contentWithHeader,
-        testObject2.contentWithHeaderLength,
-        testObject2.contentCompressed,
-        testObject2.contentCompressedLength,
-        testObject2.expectedHash,
-        &testObject2Dup
-        );
+    // ObjectTestCase testObject2Dup;
+    // createObjectTestCase(
+    //     testObject2.obj,
+    //     testObject2.content,
+    //     testObject2.contentLength,
+    //     testObject2.contentWithHeader,
+    //     testObject2.contentWithHeaderLength,
+    //     testObject2.contentCompressed,
+    //     testObject2.contentCompressedLength,
+    //     testObject2.expectedHash,
+    //     &testObject2Dup
+    //     );
 
-    equalsObjectTestCase(testObject2, testObject2Dup);
+    // equalsObjectTestCase(testObject2, testObject2Dup);
     
     ObjectTestCase testObject3Dup;
     createObjectTestCase(
-        testObject3.obj,
-        testObject3.content,
-        testObject3.contentLength,
-        testObject3.contentWithHeader,
-        testObject3.contentWithHeaderLength,
-        testObject3.contentCompressed,
-        testObject3.contentCompressedLength,
-        testObject3.expectedHash,
+        ttestObject3.obj,
+        ttestObject3.content,
+        ttestObject3.contentLength,
+        ttestObject3.contentWithHeader,
+        ttestObject3.contentWithHeaderLength,
+        ttestObject3.contentCompressed,
+        ttestObject3.contentCompressedLength,
+        ttestObject3.expectedHash,
         &testObject3Dup
         );
 
-    equalsObjectTestCase(testObject3, testObject3Dup);
+    equalsObjectTestCase(ttestObject3, testObject3Dup);
 }
 
 

@@ -9,6 +9,8 @@
 typedef struct
 {
     ObjectTestCase testObject;
+    ObjectTestCase testObject2;
+    ObjectTestCase testObject3;
 } Fixtures;
 
 extern Fixtures fixtures;

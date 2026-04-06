@@ -65,34 +65,63 @@ Test(test, blobDecompress, .init = setupBlobDecompress, .fini = cleanBlobDecompr
 
 
 
-Test(test, treeCompress, .init = globalSetup) {
+
+
+
+
+
+static void setupTreeCompress()
+{
+    globalSetup();
+    testObject3Ops.setup(&fixtures);
+}
+
+static void cleanTreeCompress()
+{
+    testObject3Ops.clean(&fixtures);
+}
+
+
+Test(test, treeCompress, .init = setupTreeCompress, .fini = cleanTreeCompress ) {
 
     unsigned char* result;
     unsigned long resultLength;
 
-    assert( gitObjectCompress(testObject3.obj, testObject3.content, testObject3.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(fixtures.testObject3.obj, fixtures.testObject3.content, fixtures.testObject3.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
-        resultLength == testObject3.contentCompressedLength
+        resultLength == fixtures.testObject3.contentCompressedLength
         );
 
-    assert( memcmp(result,testObject3.contentCompressed, resultLength ) == 0 );
+    assert( memcmp(result,fixtures.testObject3.contentCompressed, resultLength ) == 0 );
 }
 
 
-Test(test, treeDecompress, .init = globalSetup)
+
+static void setupTreeDecompress()
+{
+    globalSetup();
+    testObject3Ops.setup(&fixtures);
+}
+
+static void cleanTreeDecompress()
+{
+    testObject3Ops.clean(&fixtures);
+}
+
+Test(test, treeDecompress,.init = setupTreeDecompress, .fini = cleanTreeDecompress )
 {
     char* result;
     unsigned long resultLength;
 
-    assert( gitObjectDecompress(testObject3.obj, testObject3.contentCompressed, testObject3.contentCompressedLength, &result, &resultLength)
+    assert( gitObjectDecompress(fixtures.testObject3.obj, fixtures.testObject3.contentCompressed, fixtures.testObject3.contentCompressedLength, &result, &resultLength)
         == ERR_OK );
 
     assert(
-        resultLength == testObject3.contentLength
+        resultLength == fixtures.testObject3.contentLength
         );
 
-    assert( memcmp(result,testObject3.content, resultLength ) == 0 );
+    assert( memcmp(result,fixtures.testObject3.content, resultLength ) == 0 );
 }
 
 

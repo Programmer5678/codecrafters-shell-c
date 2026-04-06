@@ -10,7 +10,7 @@
 #include "../../../../run_command/run_command.h"
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
-
+#include "../../../support/setup/object_test_case/test_object_test_case.h"
 
 static void assertContentExpected(
     const char* actual,
@@ -29,21 +29,40 @@ static void assertStdoutExpected(
     cr_assert(memcmp(contents, data(*stdoutBuf), contentsLength) == 0);
 }
 
+
+
+
+
+
+
+
+
+static void setupCatFile()
+{
+    globalSetup();
+    testObject2Ops.setup(&fixtures);
+}
+
+static void cleanCatFile()
+{
+    testObject2Ops.clean(&fixtures);
+}
+
 //Lets be honest about the following test
 // Tests that cat file can read the contents properly, not the hashing logic
 //That we should test inside the hash-object test
 // And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
-Test(test, catFile, .init = globalSetup)
+Test(test, catFile, .init = setupCatFile )
 {
     StringBuilder ignore = emptyStringBuilder();
     gitInitSetup(&ignore);
     freeStringBuilder(ignore);
 
-    char* objectFilePath = createObjectSetup(testObject2);
+    char* objectFilePath = createObjectSetup(fixtures.testObject2);
 
     StringBuilder catFileStdout = emptyStringBuilder();
 
-    const char* command[] = {"git", "cat-file", "-p", testObject2.expectedHash};
+    const char* command[] = {"git", "cat-file", "-p", fixtures.testObject2.expectedHash};
     int result = runCommand(4, command, &catFileStdout);
 
     assertRunCommandSuccessful(result);
@@ -58,7 +77,7 @@ Test(test, catFile, .init = globalSetup)
     assertContentExpected(
         compressedContents,
         compressedContentsLength,
-        &testObject2);
+        &fixtures.testObject2);
 
     const GitObjectHandler obj = { .type = BLOB };
 

@@ -84,10 +84,21 @@ Test(test, computeBlobHash,
 
 }
 
-Test(test, computeTreeHash, .init = globalSetup) {
+
+
+static void setupComputeTreeHash(){
+    globalSetup();
+    testObject3Ops.setup(&fixtures);
+}
+
+static void cleanComputeTreeHash(){
+    testObject3Ops.clean(&fixtures);
+}
+
+Test(test, computeTreeHash, .init = setupComputeTreeHash, .fini = cleanComputeTreeHash) {
 
     char hash[41];
-    computeGitObjectHash( testObject3.obj, testObject3.content, testObject3.contentLength, hash);
-    cr_assert_str_eq(hash, testObject3.expectedHash);
+    computeGitObjectHash( fixtures.testObject3.obj, fixtures.testObject3.content, fixtures.testObject3.contentLength, hash);
+    cr_assert_str_eq(hash, fixtures.testObject3.expectedHash);
 
 }
