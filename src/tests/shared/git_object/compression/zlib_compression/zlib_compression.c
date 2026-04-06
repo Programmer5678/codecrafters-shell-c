@@ -28,7 +28,14 @@ Test(test, compress
     unsigned char* result;
     unsigned long resultLength;
 
-    cr_assert_eq( compressed( fixtures.testObject.contentWithHeader, fixtures.testObject.contentWithHeaderLength, &result, &resultLength ), ERR_OK );
+    unsigned char* contentWithHeader;
+    size_t contentWithHeaderLength;
+    getContentWithHeader( fixtures.testObject, &contentWithHeader, &contentWithHeaderLength );
+
+    cr_assert_eq( compressed( contentWithHeader,contentWithHeaderLength, &result, &resultLength ), ERR_OK );
+
+    free(contentWithHeader);
+
     cr_assert_eq( resultLength , fixtures.testObject.contentCompressedLength );
 
     // printBytes(compressedContentsTest, 2);
@@ -56,12 +63,18 @@ Test(test, decompress, .init = setupDecompress, .fini=cleanDecompress) {
 
     unsigned char* result;
 
-    cr_assert_eq(
-        decompress(fixtures.testObject.contentCompressed, fixtures.testObject.contentCompressedLength,
-            fixtures.testObject.contentWithHeaderLength , &result), ERR_OK ) ;
+    unsigned char* contentWithHeader;
+    size_t contentWithHeaderLength;
+    getContentWithHeader( fixtures.testObject, &contentWithHeader, &contentWithHeaderLength );
 
     cr_assert_eq(
-        memcmp(result, fixtures.testObject.contentWithHeader, fixtures.testObject.contentWithHeaderLength ),
+        decompress(fixtures.testObject.contentCompressed, fixtures.testObject.contentCompressedLength,
+            contentWithHeaderLength , &result), ERR_OK ) ;
+
+    cr_assert_eq(
+        memcmp(result, contentWithHeader, contentWithHeaderLength ),
         0
     );
+
+    free(contentWithHeader);
 }

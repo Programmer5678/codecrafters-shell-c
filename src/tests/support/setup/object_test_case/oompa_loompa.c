@@ -60,14 +60,14 @@ static void cleanTempTest2(){
 }
 
 
-Test(test, tempTest2, .init = setupTempTest2, .fini = cleanTempTest2)
-{
-    unsigned char* shouldBeContentWithHeader;
-    size_t shouldBeContentWithHeaderLength;
-    getContentWithHeader( fixtures.testObject, &shouldBeContentWithHeader, &shouldBeContentWithHeaderLength );
-
-    cr_assert_eq( fixtures.testObject.contentWithHeaderLength, shouldBeContentWithHeaderLength);
-    cr_assert_arr_eq( fixtures.testObject.contentWithHeader, shouldBeContentWithHeader, shouldBeContentWithHeaderLength);
-
-}
-
+// Test(test, tempTest2, .init = setupTempTest2, .fini = cleanTempTest2)
+// {
+//     unsigned char* shouldBeContentWithHeader;
+//     size_t shouldBeContentWithHeaderLength;
+//     getContentWithHeader( fixtures.testObject, &shouldBeContentWithHeader, &shouldBeContentWithHeaderLength );
+//
+//     cr_assert_eq( fixtures.testObject.contentWithHeaderLength, shouldBeContentWithHeaderLength);
+//     cr_assert_arr_eq( fixtures.testObject.contentWithHeader, shouldBeContentWithHeader, shouldBeContentWithHeaderLength);
+//
+// }
+//
