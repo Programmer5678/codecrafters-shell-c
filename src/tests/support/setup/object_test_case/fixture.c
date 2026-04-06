@@ -3,3 +3,5 @@
 //
 
 #include "fixture.h"
+
+Fixtures fixtures = {0};

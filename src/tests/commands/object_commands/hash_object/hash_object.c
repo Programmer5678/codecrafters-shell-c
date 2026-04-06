@@ -49,12 +49,15 @@ static void assertGitObject( ObjectTestCase object ){
 }
 
 
-Test(test, hashObject, .init = globalSetup) {
+static void setupHashObject()
+{
+    globalSetup();
+    testObjectOps.setup(&fixtures);
+}
 
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
+Test(test, hashObject, .init = setupHashObject ) {
 
-    char* file = writeFileSetup( f->testObject.content, f->testObject.contentLength );
+    char* file = writeFileSetup( fixtures.testObject.content, fixtures.testObject.contentLength );
 
     runGitInit();
 
@@ -65,11 +68,11 @@ Test(test, hashObject, .init = globalSetup) {
     free((void*)file);
 
     assertRunCommandSuccessful(result);
-    assertStdoutMatchesHash( hashObjectStdout , f->testObject);
+    assertStdoutMatchesHash( hashObjectStdout , fixtures.testObject);
 
     freeStringBuilder(hashObjectStdout);
 
-    assertGitObject( f->testObject );
+    assertGitObject( fixtures.testObject );
     
 
 } 
@@ -99,17 +102,17 @@ Test(test, hashObjectError, .init = globalSetup) {
 
 
 
-static void properSetup()
+static void hashObjectTwiceSetup()
 {
     globalSetup();
-    testObjectOps.setup(&fix);
+    testObjectOps.setup(&fixtures);
 }
 
-Test(test, hashObjectTwice, .init = properSetup) {
+Test(test, hashObjectTwice, .init = hashObjectTwiceSetup) {
 
     runGitInit();
 
-    char* file = writeFileSetup( fix.testObject.content, fix.testObject.contentLength );
+    char* file = writeFileSetup( fixtures.testObject.content, fixtures.testObject.contentLength );
     runHashObject((const char*)file);
     int secondRunResult = runHashObject((const char*)file);
     assertRunCommandSuccessful( secondRunResult );

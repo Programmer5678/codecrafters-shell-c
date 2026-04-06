@@ -9,43 +9,48 @@
 #include "../../../support/setup/object_test_case/test_object_test_case.h"
 
 
-Test(test, blobCompress, .init = globalSetup) {
+static void setupBlobCompress(){
+    globalSetup();
+    testObjectOps.setup(&fixtures);
+}
 
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
+Test(test, blobCompress, .init = setupBlobCompress) {
 
     unsigned char* result;
     unsigned long resultLength;
 
-    assert( gitObjectCompress(f->testObject.obj, f->testObject.content, f->testObject.contentLength, &result, &resultLength) == ERR_OK );
+    assert( gitObjectCompress(fixtures.testObject.obj, fixtures.testObject.content, fixtures.testObject.contentLength, &result, &resultLength) == ERR_OK );
 
     assert(
-        resultLength == f->testObject.contentCompressedLength
+        resultLength == fixtures.testObject.contentCompressedLength
         );
 
-    assert( memcmp(result,f->testObject.contentCompressed, resultLength ) == 0 );
+    assert( memcmp(result,fixtures.testObject.contentCompressed, resultLength ) == 0 );
 }
 
 
-Test(test, blobDecompress, .init = globalSetup)
-{
 
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
+static void setupBlobDecompress(){
+    globalSetup();
+    testObjectOps.setup(&fixtures);
+}
+
+Test(test, blobDecompress, .init = setupBlobDecompress)
+{
 
 
     unsigned char* result;
     unsigned long resultLength;
 
-    assert( gitObjectDecompress(f->testObject.obj, f->testObject.contentCompressed, f->testObject.contentCompressedLength,
+    assert( gitObjectDecompress(fixtures.testObject.obj, fixtures.testObject.contentCompressed, fixtures.testObject.contentCompressedLength,
         &result, &resultLength)
         == ERR_OK );
 
     assert(
-        resultLength == f->testObject.contentLength
+        resultLength == fixtures.testObject.contentLength
         );
 
-    assert( memcmp(result,f->testObject.content, resultLength ) == 0 );
+    assert( memcmp(result,fixtures.testObject.content, resultLength ) == 0 );
 }
 
 

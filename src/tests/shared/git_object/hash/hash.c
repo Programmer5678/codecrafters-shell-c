@@ -63,14 +63,19 @@ Test(test, convertToHexStr, .init = globalSetup) {
     cr_assert_str_eq(hexStr, expected);
 }
 
-Test(test, computeBlobHash, .init = globalSetup) {
 
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
+
+
+static void setupComputeBlobHash(){
+    globalSetup();
+    testObjectOps.setup(&fixtures);
+}
+
+Test(test, computeBlobHash, .init = setupComputeBlobHash) {
 
     char hash[41];
-    computeGitObjectHash( f->testObject.obj, f->testObject.content, f->testObject.contentLength, hash);
-    cr_assert_str_eq(hash, f->testObject.expectedHash);
+    computeGitObjectHash( fixtures.testObject.obj, fixtures.testObject.content, fixtures.testObject.contentLength, hash);
+    cr_assert_str_eq(hash, fixtures.testObject.expectedHash);
 
 }
 

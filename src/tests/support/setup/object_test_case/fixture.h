@@ -11,8 +11,7 @@ typedef struct
     ObjectTestCase testObject;
 } Fixtures;
 
-static Fixtures fix = {};
-
+extern Fixtures fixtures;
 
 typedef void (*FixtureSetupFn)(Fixtures* f);
 typedef struct

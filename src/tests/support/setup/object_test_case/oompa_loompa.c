@@ -5,13 +5,14 @@
 #include <criterion/criterion.h>   // for cr_assert_*
 #include "test_object_test_case.h"
 
-Test(test, tempTest)
+
+static void setupTempTest(){
+    testObjectOps.setup(&fixtures);
+}
+
+Test(test, tempTest, .init=setupTempTest)
 {
-
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
-
-    equalsObjectTestCase(ttestObject, f->testObject);
+    equalsObjectTestCase(ttestObject, fixtures.testObject);
     
     ObjectTestCase testObject2Dup;
     createObjectTestCase(

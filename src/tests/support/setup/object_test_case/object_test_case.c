@@ -6,6 +6,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <criterion/internal/assert.h>
 
 
 ErrorCode createObjectTestCase(
@@ -47,6 +48,8 @@ ErrorCode createObjectTestCase(
     // Copy expected hash
     memcpy(result->expectedHash, expectedHash, 40);
     result->expectedHash[40] = '\0';
+
+
 
     return ERR_OK;
 

@@ -29,20 +29,25 @@ static void assertStdoutMatchFileContent( StringBuilder catStdout, ObjectTestCas
     cr_assert( memcmp( data(catStdout), testObject.content, testObject.contentLength) == 0 );
 }
 
-Test(test, combinedHashCat, .init = globalSetup) {
 
-    Fixtures* f = malloc(sizeof(Fixtures));
-    testObjectOps.setup(f);
+
+
+static void setupCombinedHashCat(){
+    globalSetup();
+    testObjectOps.setup(&fixtures);
+}
+
+Test(test, combinedHashCat, .init = setupCombinedHashCat) {
 
     runGitInit();
-    runHashNewFile( f->testObject.content, f->testObject.contentLength );
+    runHashNewFile( fixtures.testObject.content, fixtures.testObject.contentLength );
 
     StringBuilder catStdout = emptyStringBuilder();
 
-    const char* catCommand[] = {"git", "cat-file", "-p", f->testObject.expectedHash };
+    const char* catCommand[] = {"git", "cat-file", "-p", fixtures.testObject.expectedHash };
     runCommand(4, catCommand, &catStdout );
     
-    assertStdoutMatchFileContent(catStdout, f->testObject);
+    assertStdoutMatchFileContent(catStdout, fixtures.testObject);
 
     freeStringBuilder(catStdout);
 

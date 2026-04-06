@@ -37,9 +37,12 @@ static void setupTestObjectFixture(Fixtures* f)
             ttestObject.contentCompressed,
             ttestObject.contentCompressedLength,
             ttestObject.expectedHash,
-            &f->testObject),
+            &fixtures.testObject),
         ERR_OK
     );
+
+    cr_assert_str_eq(fixtures.testObject.expectedHash, "e80197bd3e5fd8d008837ee106247ef5eccf369f", "failed unexpected");
+
 }
 
 static void cleanTestObjectFixture(Fixtures* f)
