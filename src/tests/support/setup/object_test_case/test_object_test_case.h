@@ -51,9 +51,6 @@ static const ObjectTestCase ttestObject = {
     .content = content3,
     .contentLength = sizeof(content3),
 
-    .contentWithHeader = contentWithHeader3,
-    .contentWithHeaderLength = sizeof(contentWithHeader3),
-
     .contentCompressed = contentCompressed3,
     .contentCompressedLength = sizeof(contentCompressed3),
 
@@ -98,9 +95,6 @@ static const ObjectTestCase ttestObject2 = {
 
     .content = content32,
     .contentLength = sizeof(content32),
-
-    .contentWithHeader = contentWithHeader32,
-    .contentWithHeaderLength = sizeof(contentWithHeader32),
 
     .contentCompressed = contentCompressed32,
     .contentCompressedLength = sizeof(contentCompressed32),
@@ -150,9 +144,6 @@ static const ObjectTestCase ttestObject3 = {
 
     .content = content33,
     .contentLength = sizeof(content33),
-
-    .contentWithHeader = contentWithHeader33,
-    .contentWithHeaderLength = sizeof(contentWithHeader33),
 
     .contentCompressed = contentCompressed33,
     .contentCompressedLength = sizeof(contentCompressed33),

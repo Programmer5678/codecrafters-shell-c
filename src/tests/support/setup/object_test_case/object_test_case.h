@@ -13,9 +13,6 @@ typedef struct {
     unsigned char* content;
     size_t contentLength;
 
-    unsigned char* contentWithHeader;
-    size_t contentWithHeaderLength;
-
     unsigned char* contentCompressed;
     size_t contentCompressedLength;
 

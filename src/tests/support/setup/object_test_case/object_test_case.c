@@ -76,8 +76,6 @@ bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2)
     return equalsGitObjectHandler(t1.obj, t2.obj)
         && t1.contentLength == t2.contentLength
         && memcmp(t1.content, t2.content, t1.contentLength) == 0
-        && t1.contentWithHeaderLength == t2.contentWithHeaderLength
-        && memcmp(t1.contentWithHeader, t2.contentWithHeader, t1.contentWithHeaderLength) == 0
         && t1.contentCompressedLength == t2.contentCompressedLength
         && memcmp(t1.contentCompressed, t2.contentCompressed, t1.contentCompressedLength) == 0
         && strcmp(t1.expectedHash , t2.expectedHash) == 0;
@@ -87,7 +85,6 @@ bool equalsObjectTestCase(ObjectTestCase t1, ObjectTestCase t2)
 void freeObjectTestCase(ObjectTestCase t)
 {
     free(t.content);
-    free(t.contentWithHeader);
     free(t.contentCompressed);
 }
 
@@ -97,5 +94,5 @@ void getContentWithHeader(ObjectTestCase t, unsigned char** result,
 {
     addHeader(t.content, t.contentLength,  result, resultLen,
         typeAsStr(t.obj.type) );
-}
+}   
 
