@@ -39,8 +39,6 @@ Test(test, tempTest, .init=setupTempTest, .fini=cleanTempTest)
         ttestObject3.obj,
         ttestObject3.content,
         ttestObject3.contentLength,
-        ttestObject3.contentWithHeader,
-        ttestObject3.contentWithHeaderLength,
         ttestObject3.contentCompressed,
         ttestObject3.contentCompressedLength,
         ttestObject3.expectedHash,

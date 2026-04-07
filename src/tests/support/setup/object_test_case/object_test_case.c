@@ -28,14 +28,13 @@ ErrorCode validateCompressionMethod(const unsigned char* contentCompressed, size
 ErrorCode createObjectTestCase(
     GitObjectHandler obj,
     const unsigned char* content, size_t contentLength,
-    const unsigned char* contentWithHeader, size_t contentWithHeaderLength,
     const unsigned char* contentCompressed, size_t contentCompressedLength,
     const char* expectedHash,
     ObjectTestCase* result
 )
 {
 
-    if (!content || !contentWithHeader || !contentCompressed || !expectedHash || !result)
+    if (!content || !contentCompressed || !expectedHash || !result)
     {
         return ERR_FAIL;
     }
@@ -54,11 +53,6 @@ ErrorCode createObjectTestCase(
     if (!result->content) goto fail;
     memcpy(result->content, content, contentLength);
 
-    result->contentWithHeaderLength = contentWithHeaderLength;
-    result->contentWithHeader = malloc(contentWithHeaderLength);
-    if (!result->contentWithHeader) goto fail;
-    memcpy(result->contentWithHeader, contentWithHeader, contentWithHeaderLength);
-
     result->contentCompressedLength = contentCompressedLength;
     result->contentCompressed = malloc(contentCompressedLength);
     if (!result->contentCompressed) goto fail;
@@ -72,7 +66,6 @@ ErrorCode createObjectTestCase(
 
 fail:
     if (result->content) free(result->content);
-    if (result->contentWithHeader) free(result->contentWithHeader);
     if (result->contentCompressed) free(result->contentCompressed);
 
     return ERR_FAIL;

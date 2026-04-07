@@ -26,7 +26,6 @@ typedef struct {
 ErrorCode createObjectTestCase(
     GitObjectHandler obj,
     const unsigned char* content, size_t contentLength,
-    const unsigned char* contentWithHeader, size_t contentWithHeaderLength,
     const unsigned char* contentCompressed, size_t contentCompressedLength,
     const char* expectedHash,
     ObjectTestCase* result
