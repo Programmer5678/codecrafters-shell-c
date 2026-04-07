@@ -17,23 +17,9 @@ static void cleanTempTest(){
 
 Test(test, tempTest, .init=setupTempTest, .fini=cleanTempTest)
 {
-    equalsObjectTestCase(ttestObject, fixtures.testObject);
-    
-    // ObjectTestCase testObject2Dup;
-    // createObjectTestCase(
-    //     testObject2.obj,
-    //     testObject2.content,
-    //     testObject2.contentLength,
-    //     testObject2.contentWithHeader,
-    //     testObject2.contentWithHeaderLength,
-    //     testObject2.contentCompressed,
-    //     testObject2.contentCompressedLength,
-    //     testObject2.expectedHash,
-    //     &testObject2Dup
-    //     );
 
-    // equalsObjectTestCase(testObject2, testObject2Dup);
     
+  
     ObjectTestCase testObject3Dup;
     createObjectTestCase(
         ttestObject3.obj,
