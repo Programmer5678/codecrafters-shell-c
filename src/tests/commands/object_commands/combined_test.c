@@ -6,9 +6,9 @@
 #include "../../../run_command/run_command.h"           // for runCommand()  // need to include this
 #include "../init/init_setup/init_setup.h"        // for gitInitSetup() // need to include this
 #include "../../support/setup/create_file_setup/create_file_setup.h"     // for writeFileSetup() // need to include this
-#include "../../support/setup/object_test_case/test_object_test_case.h"     // for testObject // need to include this or define struct
+#include "../../support/setup/object_test_case/fixtures.h"     // for testObject // need to include this or define struct
 #include "../../support/setup/global_setup/global_setup.h"
-#include "../../support/setup/object_test_case/test_object_test_case.h"
+
 
 static void runGitInit() {
     StringBuilder ignored = emptyStringBuilder();

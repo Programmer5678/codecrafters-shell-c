@@ -7,7 +7,7 @@
 #include <criterion/criterion.h>
 #include "../../../../../shared/git_object/compression/zlib_compression/zlib_compression.h"
 #include "../../../../support/setup/global_setup/global_setup.h"
-#include "../../../../support/setup/object_test_case/test_object_test_case.h"
+#include "../../../../support/setup/object_test_case/fixtures.h"
 
 
 static void setupCompress(){

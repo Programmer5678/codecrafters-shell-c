@@ -2,10 +2,11 @@
 // Created by ruz on 4/4/26.
 //
 
-#include "test_object_test_case.h"
-
+#include "fixtures.h"
 #include <stdio.h>
 #include <criterion/assert.h>
+
+Fixtures fixtures = {0};
 
 
 
@@ -173,10 +174,3 @@ const FixtureOps testObject3Ops = {
     .setup = setupTestObject3Fixture,
     .clean = cleanTestObject3Fixture
 };
-
-
-
-
-
-
-

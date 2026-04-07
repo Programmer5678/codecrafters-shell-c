@@ -6,7 +6,7 @@
 #include "../../../../shared/git_object/compression/object_compression.h"
 #include "../../../../shared/git_object/handler_module/git_object_handler.h"
 #include "../../../../shared/git_object/type_module/git_object_type.h"
-#include "../../../support/setup/object_test_case/test_object_test_case.h"
+#include "../../../support/setup/object_test_case/fixtures.h"
 
 
 static void setupBlobCompress(){

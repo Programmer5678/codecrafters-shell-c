@@ -16,7 +16,7 @@
 #include "../../../../shared/string_builder/string_builder.h"
 #include "../../../../shared/read_content/read_content.h"
 #include "../../../support/setup/object_test_case/object_test_case.h"
-#include "../../../support/setup/object_test_case/test_object_test_case.h"
+#include "../../../support/setup/object_test_case/fixtures.h"
 #include "../../../../shared/git_object/create/create_object.h"
 #include "../../../support/setup/global_setup/global_setup.h" 
 
