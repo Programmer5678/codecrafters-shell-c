@@ -94,5 +94,5 @@ void getContentWithHeader(ObjectTestCase t, unsigned char** result,
 {
     addHeader(t.content, t.contentLength,  result, resultLen,
         typeAsStr(t.obj.type) );
-}   
+}
 

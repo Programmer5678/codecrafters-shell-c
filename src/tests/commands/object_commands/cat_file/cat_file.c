@@ -52,7 +52,7 @@ static void cleanCatFile()
 // Tests that cat file can read the contents properly, not the hashing logic
 //That we should test inside the hash-object test
 // And in an all-encompassing integration test that runs hash-object and then cat-file on the same object and checks the output
-Test(test, catFile, .init = setupCatFile )
+Test(test, catFile, .init = setupCatFile, .fini = cleanCatFile )
 {
     StringBuilder ignore = emptyStringBuilder();
     gitInitSetup(&ignore);
